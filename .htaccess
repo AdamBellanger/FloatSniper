@@ -1,0 +1,22 @@
+# Error pages
+ErrorDocument 403 /FloatSniper/views/errors/403.php
+ErrorDocument 404 /FloatSniper/views/errors/404.php
+ErrorDocument 500 /FloatSniper/views/errors/500.php
+ErrorDocument 503 /FloatSniper/views/errors/503.php
+
+# Prevent directory listing
+Options -Indexes
+
+# Protect sensitive files
+<FilesMatch "\.(env|json|lock|md|sql|log)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protect config and database directories
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^config/ - [F,L]
+    RewriteRule ^database/ - [F,L]
+    RewriteRule ^cron/ - [F,L]
+</IfModule>
