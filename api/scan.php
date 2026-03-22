@@ -178,9 +178,12 @@ foreach ($watchlist as $item) {
                     $dealLevel = 'great';
                 }
 
+                $isStatTrak = $listing['item']['is_stattrak'] ?? (str_contains($name, 'StatTrak') ? 1 : 0);
+                $isSouvenir = $listing['item']['is_souvenir'] ?? (str_contains($name, 'Souvenir') ? 1 : 0);
+
                 $stmtDeal = $db->prepare("
-                    INSERT IGNORE INTO deals (listing_id, market_hash_name, price, avg_price, discount, deal_level, float_value, found_at)
-                    VALUES (:lid, :name, :price, :avg, :discount, :level, :float, NOW())
+                    INSERT IGNORE INTO deals (listing_id, market_hash_name, price, avg_price, discount, deal_level, float_value, paint_seed, is_stattrak, is_souvenir, found_at)
+                    VALUES (:lid, :name, :price, :avg, :discount, :level, :float, :seed, :st, :sv, NOW())
                 ");
                 $stmtDeal->execute([
                     ':lid' => $listing['id'],
@@ -190,6 +193,9 @@ foreach ($watchlist as $item) {
                     ':discount' => round($discount, 2),
                     ':level' => $dealLevel,
                     ':float' => $listing['item']['float_value'] ?? null,
+                    ':seed' => $listing['item']['paint_seed'] ?? null,
+                    ':st' => $isStatTrak ? 1 : 0,
+                    ':sv' => $isSouvenir ? 1 : 0,
                 ]);
 
                 if ($stmtDeal->rowCount() > 0) {

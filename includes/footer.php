@@ -85,6 +85,157 @@
             });
         });
 
+        // ===== Browser Push Notifications =====
+        const FloatNotif = {
+            supported: 'Notification' in window,
+            get enabled() { return this.supported && Notification.permission === 'granted'; },
+            get canAsk() { return this.supported && Notification.permission === 'default'; },
+
+            async requestPermission() {
+                if (!this.supported) return false;
+                const result = await Notification.requestPermission();
+                return result === 'granted';
+            },
+
+            send(title, body, icon, url) {
+                if (!this.enabled) return;
+                const notif = new Notification(title, {
+                    body: body,
+                    icon: icon || '/FloatSniper/public/favicon.png',
+                    badge: '/FloatSniper/public/favicon.png',
+                    tag: 'floatsniper-' + Date.now(),
+                    requireInteraction: true,
+                });
+                if (url) {
+                    notif.onclick = () => { window.focus(); window.location.href = url; notif.close(); };
+                }
+                return notif;
+            },
+
+            sendDeal(skinName, price, discount, level) {
+                const levelEmoji = level === 'insane' ? '🔥' : (level === 'great' ? '⭐' : '✅');
+                this.send(
+                    levelEmoji + ' ' + level.charAt(0).toUpperCase() + level.slice(1) + ' Deal!',
+                    skinName + ' — $' + price + ' (-' + discount + '%)',
+                    null,
+                    '/FloatSniper/views/deals.php'
+                );
+            },
+
+            sendPriceTarget(skinName, price, target) {
+                this.send(
+                    '🎯 Price Target Reached!',
+                    skinName + ' dropped to $' + price + ' (target: $' + target + ')',
+                    null,
+                    '/FloatSniper/views/watchlist.php'
+                );
+            }
+        };
+
+        // ===== Keyboard Shortcuts =====
+        (function() {
+            let pendingKey = null;
+            let pendingTimer = null;
+
+            const shortcuts = {
+                'd': '/FloatSniper/',
+                't': '/FloatSniper/views/tracker.php',
+                's': '/FloatSniper/views/deals.php',
+                'a': '/FloatSniper/views/alerts.php',
+                'w': '/FloatSniper/views/watchlist.php',
+                'c': '/FloatSniper/views/compare.php',
+                'e': '/FloatSniper/views/settings.php',
+            };
+
+            document.addEventListener('keydown', function(e) {
+                // Skip if user is typing in an input
+                const tag = document.activeElement?.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) {
+                    if (e.key === 'Escape') { document.activeElement.blur(); }
+                    return;
+                }
+
+                // "/" to focus search
+                if (e.key === '/' && !e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                    const searchInput = document.getElementById('global-search-input');
+                    if (searchInput) searchInput.focus();
+                    return;
+                }
+
+                // "?" to show shortcuts help
+                if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                    toggleShortcutsModal();
+                    return;
+                }
+
+                // Escape to close modals
+                if (e.key === 'Escape') {
+                    const modal = document.getElementById('shortcuts-modal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        modal.classList.add('hidden');
+                    }
+                    return;
+                }
+
+                // Two-key combos: g + [key]
+                if (pendingKey === 'g' && shortcuts[e.key]) {
+                    e.preventDefault();
+                    clearTimeout(pendingTimer);
+                    pendingKey = null;
+                    window.location.href = shortcuts[e.key];
+                    return;
+                }
+
+                if (e.key === 'g' && !e.ctrlKey && !e.metaKey) {
+                    pendingKey = 'g';
+                    clearTimeout(pendingTimer);
+                    pendingTimer = setTimeout(() => { pendingKey = null; }, 800);
+                    return;
+                }
+
+                pendingKey = null;
+            });
+
+            // Shortcuts help modal
+            window.toggleShortcutsModal = function() {
+                let modal = document.getElementById('shortcuts-modal');
+                if (!modal) {
+                    modal = document.createElement('div');
+                    modal.id = 'shortcuts-modal';
+                    modal.className = 'fixed inset-0 z-[999] flex items-center justify-center bg-black/50 backdrop-blur-sm';
+                    modal.onclick = (e) => { if (e.target === modal) modal.classList.add('hidden'); };
+                    modal.innerHTML = `
+                        <div class="bg-light-800 dark:bg-dark-700 border border-light-500/30 dark:border-dark-500/30 rounded-2xl p-6 w-96 max-w-[90vw] shadow-2xl">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-bold text-gray-900 dark:text-white">Keyboard Shortcuts</h3>
+                                <button onclick="document.getElementById('shortcuts-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-200">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between"><span class="text-gray-500 dark:text-gray-400">Navigation</span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Dashboard</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">d</kbd></span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Tracker</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">t</kbd></span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Deal Sniper</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">s</kbd></span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Alerts</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">a</kbd></span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Watchlist</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">w</kbd></span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Comparator</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">c</kbd></span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Settings</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">e</kbd></span></div>
+                                <div class="border-t border-light-500/20 dark:border-dark-500/20 mt-2 pt-2"></div>
+                                <div class="flex justify-between"><span class="text-gray-500 dark:text-gray-400">Actions</span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Search</span><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">/</kbd></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Show shortcuts</span><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">?</kbd></div>
+                            </div>
+                        </div>`;
+                    document.body.appendChild(modal);
+                } else {
+                    modal.classList.toggle('hidden');
+                }
+            };
+        })();
+
         // ===== Global Search (header) =====
         (function() {
             const input = document.getElementById('global-search-input');

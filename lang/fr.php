@@ -342,6 +342,11 @@ return [
     // ===== Deals (extra) =====
     'good' => 'Bon deal',
     'insane' => 'Insane',
+    'all_types' => 'Tous types',
+    'normal_only' => 'Normal',
+    'stattrak' => 'StatTrak',
+    'souvenir' => 'Souvenir',
+    'paint_seed' => 'Pattern',
 
     // ===== Alerts (extra) =====
     'mark_read' => 'Marquer comme lu',
@@ -392,6 +397,14 @@ return [
     'currency_desc' => 'Choisissez la devise d\'affichage des prix',
     'currency_saved' => 'Devise mise a jour.',
     'save_currency' => 'Sauvegarder la devise',
+
+    // ===== Notifications navigateur =====
+    'browser_notifications' => 'Notifications navigateur',
+    'browser_notifications_desc' => 'Recevez des alertes directement dans votre navigateur',
+    'not_supported' => 'Non supporté',
+    'enable' => 'Activer',
+    'blocked' => 'Bloqué',
+    'notif_enabled_msg' => 'Notifications activées ! Vous recevrez des alertes pour les deals.',
 
     // ===== Stripe / Paiement =====
     'payment_success' => 'Paiement réussi ! Votre plan a été mis à jour.',

@@ -122,5 +122,12 @@ if (!$user) {
 
 // Log the user in
 secureLogin($user['id']);
+
+// If opened as popup, close it and redirect parent
+if (!empty($_SESSION['oauth_popup'])) {
+    unset($_SESSION['oauth_popup']);
+    echo '<script>if (window.opener) { window.opener.location.href = "' . APP_URL . '/"; window.close(); } else { window.location.href = "' . APP_URL . '/"; }</script>';
+    exit;
+}
 header('Location: ' . APP_URL . '/');
 exit;

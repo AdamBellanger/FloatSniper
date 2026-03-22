@@ -51,6 +51,9 @@ CREATE TABLE IF NOT EXISTS deals (
     discount DECIMAL(5,2) NOT NULL,
     deal_level ENUM('good', 'great', 'insane') NOT NULL,
     float_value DECIMAL(20,18) DEFAULT NULL,
+    paint_seed INT DEFAULT NULL,
+    is_stattrak TINYINT(1) DEFAULT 0,
+    is_souvenir TINYINT(1) DEFAULT 0,
     found_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_level (deal_level),
     INDEX idx_found (found_at)

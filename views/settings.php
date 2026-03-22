@@ -360,6 +360,19 @@ require_once __DIR__ . '/../includes/header.php';
                     <p class="text-[10px] text-gray-400"><?= __('email_alerts_desc') ?></p>
                 </div>
             </label>
+            <!-- Browser push notifications -->
+            <div class="flex items-center justify-between py-2 border-t border-light-500/20 dark:border-dark-500/20 pt-3">
+                <div class="flex items-center gap-3">
+                    <svg class="w-4 h-4 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    <div>
+                        <span class="text-sm text-gray-700 dark:text-gray-300"><?= __('browser_notifications') ?></span>
+                        <p class="text-[10px] text-gray-400"><?= __('browser_notifications_desc') ?></p>
+                    </div>
+                </div>
+                <button type="button" id="push-notif-btn" onclick="toggleBrowserNotif()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-500/10 text-gray-400"></button>
+            </div>
             <div>
                 <label class="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
                     <?= __('discord_webhook') ?>
@@ -582,6 +595,36 @@ async function disable2FA() {
         console.error(err);
     }
 }
+
+// Browser notification toggle
+function updatePushBtn() {
+    const btn = document.getElementById('push-notif-btn');
+    if (!FloatNotif.supported) {
+        btn.textContent = <?= json_encode(__('not_supported')) ?>;
+        btn.className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-500/10 text-gray-400 cursor-not-allowed';
+        btn.disabled = true;
+    } else if (FloatNotif.enabled) {
+        btn.textContent = <?= json_encode(__('enabled')) ?>;
+        btn.className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-green-500/15 text-green-400';
+        btn.disabled = true;
+    } else if (FloatNotif.canAsk) {
+        btn.textContent = <?= json_encode(__('enable')) ?>;
+        btn.className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-accent/15 text-accent hover:bg-accent/25 cursor-pointer';
+        btn.disabled = false;
+    } else {
+        btn.textContent = <?= json_encode(__('blocked')) ?>;
+        btn.className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 cursor-not-allowed';
+        btn.disabled = true;
+    }
+}
+async function toggleBrowserNotif() {
+    const granted = await FloatNotif.requestPermission();
+    updatePushBtn();
+    if (granted) {
+        FloatNotif.send('FloatSniper', <?= json_encode(__('notif_enabled_msg')) ?>);
+    }
+}
+document.addEventListener('DOMContentLoaded', updatePushBtn);
 </script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

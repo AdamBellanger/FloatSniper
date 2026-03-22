@@ -300,6 +300,14 @@ function runScan() {
                 result.classList.remove('bg-yellow-500/10', 'text-yellow-400');
                 result.classList.add('bg-green-500/10', 'text-green-400');
                 result.innerHTML = `<?= __('scan_complete') ?>: ${data.scanned} skins, ${data.deals_found} deals, ${data.alerts_created} alertes`;
+                // Browser push notifications for deals found
+                if (data.deals_found > 0 && typeof FloatNotif !== 'undefined' && FloatNotif.enabled) {
+                    (data.items || []).forEach(item => {
+                        if (item.deals > 0) {
+                            FloatNotif.sendDeal(item.name, '', data.deals_found + ' deal(s)', 'good');
+                        }
+                    });
+                }
                 if (data.deals_found > 0) {
                     setTimeout(() => window.location.reload(), 2000);
                 }

@@ -45,6 +45,9 @@ class DealSniper {
                     $dealLevel = 'great';
                 }
 
+                $isStatTrak = $listing['item']['is_stattrak'] ?? (str_contains($marketHashName, 'StatTrak') ? 1 : 0);
+                $isSouvenir = $listing['item']['is_souvenir'] ?? (str_contains($marketHashName, 'Souvenir') ? 1 : 0);
+
                 $deals[] = [
                     'listing_id' => $listing['id'],
                     'market_hash_name' => $marketHashName,
@@ -54,6 +57,8 @@ class DealSniper {
                     'deal_level' => $dealLevel,
                     'float_value' => $listing['item']['float_value'] ?? null,
                     'paint_seed' => $listing['item']['paint_seed'] ?? null,
+                    'is_stattrak' => $isStatTrak ? 1 : 0,
+                    'is_souvenir' => $isSouvenir ? 1 : 0,
                     'created_at' => $listing['created_at'] ?? null,
                 ];
             }
@@ -72,8 +77,8 @@ class DealSniper {
      */
     private function saveDeal(array $deal): void {
         $stmt = $this->db->prepare("
-            INSERT IGNORE INTO deals (listing_id, market_hash_name, price, avg_price, discount, deal_level, float_value, found_at)
-            VALUES (:lid, :name, :price, :avg, :discount, :level, :float, NOW())
+            INSERT IGNORE INTO deals (listing_id, market_hash_name, price, avg_price, discount, deal_level, float_value, paint_seed, is_stattrak, is_souvenir, found_at)
+            VALUES (:lid, :name, :price, :avg, :discount, :level, :float, :seed, :st, :sv, NOW())
         ");
         $stmt->execute([
             ':lid' => $deal['listing_id'],
@@ -83,6 +88,9 @@ class DealSniper {
             ':discount' => $deal['discount'],
             ':level' => $deal['deal_level'],
             ':float' => $deal['float_value'],
+            ':seed' => $deal['paint_seed'] ?? null,
+            ':st' => $deal['is_stattrak'] ?? 0,
+            ':sv' => $deal['is_souvenir'] ?? 0,
         ]);
     }
 
