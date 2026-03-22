@@ -1,137 +1,137 @@
 # FloatSniper
 
-**CS2 Skin Deal Sniper & Price Tracker** - A full-featured SaaS platform that monitors multiple CS2 skin marketplaces in real-time, detects deals below market value, and alerts you instantly.
+**CS2 Skin Deal Sniper & Price Tracker** - Une plateforme SaaS complète qui surveille plusieurs marchés de skins CS2 en temps réel, détecte les offres en dessous de la valeur du marché et vous alerte instantanément.
 
-## Features
+## Fonctionnalités
 
-### Core
-- **Multi-Marketplace Scanning** - CSFloat, Skinport, DMarket, Waxpeer, Steam Market, SkinBaron, BitSkins
-- **Deal Detection** - Automatically finds skins priced below market average with 3 tiers (Good -10%, Great -20%, Insane -30%)
-- **Price Tracker** - Historical price charts with min/max/avg over 7/30/90/180 days
-- **Price Comparator** - Side-by-side comparison across all marketplaces with fee calculation
-- **Watchlist** - Track specific skins with optional target price alerts
-- **Smart Alerts** - Email + Discord webhook notifications when deals are found
+### Principales
+- **Scan Multi-Marchés** - CSFloat, Skinport, DMarket, Waxpeer, Steam Market, SkinBaron, BitSkins
+- **Détection des Offres** - Trouve automatiquement les skins dont le prix est inférieur à la moyenne du marché avec 3 niveaux (Bon -10%, Super -20%, Incroyable -30%)
+- **Suivi des Prix** - Graphiques de l'historique des prix avec min/max/moyenne sur 7/30/90/180 jours
+- **Comparateur de Prix** - Comparaison côte à côte sur tous les marchés avec calcul des frais
+- **Liste de Suivi** - Suivez des skins spécifiques avec des alertes de prix cibles optionnelles
+- **Alertes Intelligentes** - Notifications via E-mail + webhook Discord lorsque des offres sont trouvées
 
-### Security
-- CSRF protection on all forms and API endpoints
-- OAuth state validation (Google, Steam)
-- Rate limiting on login/register (IP-based)
-- Session regeneration after login (anti-fixation)
-- TOTP 2FA with Google Authenticator
-- Prepared statements throughout (SQL injection proof)
-- XSS protection with `htmlspecialchars()` output escaping
-- Environment variables for all secrets (`.env`)
+### Sécurité
+- Protection CSRF sur tous les formulaires et les points de terminaison (endpoints) de l'API
+- Validation d'état OAuth (Google, Steam)
+- Limitation de taux (Rate limiting) pour la connexion/l'inscription (basée sur l'IP)
+- Régénération des sessions après la connexion (anti-fixation)
+- 2FA TOTP avec Google Authenticator
+- Requêtes préparées pour l'intégralité du code (protection contre l'injection SQL)
+- Protection XSS avec échappement de sortie `htmlspecialchars()`
+- Variables d'environnement pour tous les secrets (`.env`)
 
-### Authentication
-- Email/password with bcrypt hashing
+### Authentification
+- E-mail/mot de passe avec hachage bcrypt
 - Google OAuth 2.0
 - Steam OpenID
-- Two-Factor Authentication (TOTP)
+- Authentification à deux facteurs (TOTP)
 
-### Payments
-- Stripe (subscriptions)
+### Paiements
+- Stripe (abonnements)
 - PayPal
-- Coinbase Commerce (crypto: BTC, ETH, USDC, etc.)
+- Coinbase Commerce (crypto : BTC, ETH, USDC, etc.)
 
-### Plans
-| Feature | Free | Pro (4.99/mo) | Premium (14.99/mo) |
+### Forfaits
+| Fonctionnalité | Gratuit | Pro (4.99/mois) | Premium (14.99/mois) |
 |---|---|---|---|
-| Marketplaces | CSFloat only | All 7 | All 7 |
-| Tracked skins | 5 | 25 | Unlimited |
-| Scan interval | 5 min | 1 min | 15 sec |
-| Float filter | No | Yes | Yes |
-| Discord alerts | No | No | Yes |
+| Marchés | CSFloat uniquement | Tous les 7 | Tous les 7 |
+| Skins suivis | 5 | 25 | Illimité |
+| Intervalle de scan | 5 min | 1 min | 15 sec |
+| Filtre de float | Non | Oui | Oui |
+| Alertes Discord | Non | Non | Oui |
 
-### Other
-- Dark/Light theme with smooth transitions
-- Multi-language (EN/FR)
-- 20+ currencies with conversion
-- Local skin images (1400+ skins cached from Steam CDN)
-- Responsive mobile design
-- Skin search autocomplete
+### Autres
+- Thème Sombre/Clair avec transitions fluides
+- Multi-langue (EN/FR)
+- 20+ devises avec conversion
+- Images de skins locales (Plus de 1400 skins mis en cache à partir du CDN Steam)
+- Design mobile réactif
+- Saisie semi-automatique (autocomplete) pour la recherche de skins
 
-## Tech Stack
+## Stack Technique
 
-- **Backend:** PHP 8+ with PDO
-- **Database:** MySQL 8 (utf8mb4)
-- **Frontend:** TailwindCSS (CDN), vanilla JavaScript, Chart.js
-- **Server:** Apache (XAMPP compatible)
+- **Backend :** PHP 8+ avec PDO
+- **Base de données :** MySQL 8 (utf8mb4)
+- **Frontend :** TailwindCSS (CDN), JavaScript natif (vanilla), Chart.js
+- **Serveur :** Apache (compatible XAMPP)
 
 ## Installation
 
-### Requirements
+### Prérequis
 - PHP 8.0+
 - MySQL 8.0+
-- Apache with `mod_rewrite`
-- cURL PHP extension
-- mbstring PHP extension
+- Apache avec `mod_rewrite`
+- Extension PHP cURL
+- Extension PHP mbstring
 
-### Setup
+### Configuration
 
-1. **Clone the repository**
+1. **Cloner le dépôt**
 ```bash
 git clone https://github.com/AdamBellanger/FloatSniper.git
 cd FloatSniper
 ```
 
-2. **Configure environment**
+2. **Configurer l'environnement**
 ```bash
 cp .env.example .env
-# Edit .env with your credentials
+# Éditez .env avec vos identifiants
 ```
 
-3. **Create the database**
+3. **Créer la base de données**
 ```bash
 mysql -u root < database/schema.sql
 ```
 
-4. **Configure Apache**
+4. **Configurer Apache**
 
-Point your Apache vhost or place the project in your web root (e.g., `htdocs/FloatSniper`).
+Faites pointer votre vhost Apache ou placez le projet dans votre racine web (ex. : `htdocs/FloatSniper`).
 
-The `.htaccess` file handles URL routing.
+Le fichier `.htaccess` gère le routage des URL.
 
-5. **Download skin images** (optional, for local caching)
+5. **Télécharger les images des skins** (optionnel, pour la mise en cache locale)
 ```bash
-php scripts/download_cached_skins.php     # From icon cache (fast, no API)
-php scripts/download_via_steam_v2.php     # From Steam Market (slower, comprehensive)
-php scripts/download_all_skins.php --resume  # From CSFloat API (needs API key)
+php scripts/download_cached_skins.php     # Depuis le cache d'icônes (rapide, pas d'API)
+php scripts/download_via_steam_v2.php     # Depuis le Steam Market (plus lent, complet)
+php scripts/download_all_skins.php --resume  # Depuis l'API CSFloat (nécessite une clé API)
 ```
 
-6. **Set up cron jobs** (optional)
+6. **Configurer les tâches cron** (optionnel)
 ```bash
-# Auto-scan for deals every minute
-* * * * * php /path/to/FloatSniper/scripts/auto_scan.php
+# Scan automatique des offres chaque minute
+* * * * * php /chemin/vers/FloatSniper/scripts/auto_scan.php
 
-# Refresh skin name cache weekly
-0 3 * * 0 php /path/to/FloatSniper/scripts/refresh_skin_cache.php
+# Rafraîchissement hebdomadaire du cache des noms de skins
+0 3 * * 0 php /chemin/vers/FloatSniper/scripts/refresh_skin_cache.php
 
-# Collect price snapshots every 6 hours
-0 */6 * * * php /path/to/FloatSniper/scripts/collect_prices.php
+# Collecte des relevés de prix toutes les 6 heures
+0 */6 * * * php /chemin/vers/FloatSniper/scripts/collect_prices.php
 ```
 
-## Environment Variables
+## Variables d'Environnement
 
 | Variable | Description |
 |---|---|
-| `APP_URL` | Base URL of the application |
-| `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` | MySQL credentials |
-| `STRIPE_PUBLIC_KEY`, `STRIPE_SECRET_KEY` | Stripe API keys |
-| `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PREMIUM` | Stripe Price IDs |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
-| `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET` | PayPal API credentials |
-| `PAYPAL_MODE` | `sandbox` or `live` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials |
-| `GOOGLE_REDIRECT_URI` | Google OAuth callback URL |
-| `STEAM_API_KEY` | Steam Web API key |
-| `CSFLOAT_API_KEY` | CSFloat API key |
-| `COINBASE_API_KEY` | Coinbase Commerce API key |
+| `APP_URL` | L'URL de base de l'application |
+| `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` | Identifiants MySQL |
+| `STRIPE_PUBLIC_KEY`, `STRIPE_SECRET_KEY` | Clés API Stripe |
+| `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PREMIUM` | ID des Prix Stripe |
+| `STRIPE_WEBHOOK_SECRET` | Secret de signature du webhook Stripe |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET` | Identifiants API PayPal |
+| `PAYPAL_MODE` | `sandbox` (bac à sable) ou `live` (en direct) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Identifiants OAuth Google |
+| `GOOGLE_REDIRECT_URI` | URL de rappel (callback) OAuth Google |
+| `STEAM_API_KEY` | Clé Web API Steam |
+| `CSFLOAT_API_KEY` | Clé API CSFloat |
+| `COINBASE_API_KEY` | Clé API Coinbase Commerce |
 
-## Project Structure
+## Structure du Projet
 
 ```
 FloatSniper/
-├── api/                  # API endpoints & marketplace clients
+├── api/                  # Points de terminaison de l'API & clients des marchés
 │   ├── CsfloatClient.php
 │   ├── SkinportClient.php
 │   ├── SteamMarketClient.php
@@ -144,12 +144,12 @@ FloatSniper/
 │   ├── DealSniper.php
 │   ├── SkinImageHelper.php
 │   ├── DiscordNotifier.php
-│   └── ... (payment & auth endpoints)
-├── assets/skins/         # Locally cached skin images
-├── cache/                # Runtime caches (skin names, icons)
-├── config/               # Configuration files
-│   ├── env.php           # .env loader
-│   ├── app.php           # Core config, auth, CSRF, rate limiting
+│   └── ... (points de terminaison paiements & auth)
+├── assets/skins/         # Images de skins mises en cache localement
+├── cache/                # Caches d'exécution (noms de skins, icônes)
+├── config/               # Fichiers de configuration
+│   ├── env.php           # Chargeur de .env
+│   ├── app.php           # Config globale, auth, CSRF, limitation de taux
 │   ├── database.php
 │   ├── stripe.php
 │   ├── paypal.php
@@ -160,17 +160,17 @@ FloatSniper/
 │   ├── currency.php
 │   └── lang.php
 ├── database/
-│   └── schema.sql        # Complete DB schema
+│   └── schema.sql        # Schéma complet de la base de données
 ├── includes/
-│   ├── header.php        # Navigation, sidebar, search
-│   └── footer.php        # JS utilities, CSRF helper
+│   ├── header.php        # Navigation, barre latérale, recherche
+│   └── footer.php        # Utilitaires JS, aide CSRF
 ├── lang/
 │   ├── en.php
 │   └── fr.php
 ├── public/
 │   ├── css/waves.css
 │   └── uploads/avatars/
-├── scripts/              # CLI utilities
+├── scripts/              # Utilitaires en ligne de commande (CLI)
 │   ├── auto_scan.php
 │   ├── refresh_skin_cache.php
 │   ├── collect_prices.php
@@ -178,32 +178,32 @@ FloatSniper/
 │   ├── download_cached_skins.php
 │   └── download_via_steam_v2.php
 ├── views/
-│   ├── auth/             # Login, Register, OAuth callbacks
+│   ├── auth/             # Connexion, Inscription, callbacks OAuth
 │   ├── errors/           # 404, 403, 500, 503
-│   ├── legal/            # Privacy, Terms
-│   ├── tracker.php       # Price tracking & charts
-│   ├── deals.php         # Deal finder
+│   ├── legal/            # Confidentialité, Conditions
+│   ├── tracker.php       # Suivi des prix & graphiques
+│   ├── deals.php         # Recherche d'offres
 │   ├── alerts.php        # Notifications
-│   ├── watchlist.php     # Tracked skins
-│   ├── compare.php       # Multi-marketplace comparison
-│   ├── settings.php      # User preferences, 2FA
-│   ├── plans.php         # Subscription management
-│   ├── history.php       # Deal history
-│   └── landing.php       # Public homepage
-├── index.php             # Dashboard
+│   ├── watchlist.php     # Skins suivis
+│   ├── compare.php       # Comparaison multi-marchés
+│   ├── settings.php      # Préférences utilisateur, 2FA
+│   ├── plans.php         # Gestion des abonnements
+│   ├── history.php       # Historique des offres
+│   └── landing.php       # Page d'accueil publique
+├── index.php             # Tableau de bord
 ├── .htaccess
 ├── .env.example
 └── .gitignore
 ```
 
-## Screenshots
+## Captures d'écran
 
-*Coming soon*
+*À venir*
 
-## License
+## Licence
 
-All rights reserved. This project is proprietary software.
+Tous droits réservés. Ce projet est un logiciel propriétaire.
 
-## Author
+## Auteur
 
 **Adam Bellanger** - [GitHub](https://github.com/AdamBellanger)
