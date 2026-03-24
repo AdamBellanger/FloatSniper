@@ -144,6 +144,8 @@
                 'a': '/FloatSniper/views/alerts.php',
                 'w': '/FloatSniper/views/watchlist.php',
                 'c': '/FloatSniper/views/compare.php',
+                'r': '/FloatSniper/views/trending.php',
+                'h': '/FloatSniper/views/history.php',
                 'e': '/FloatSniper/views/settings.php',
             };
 
@@ -222,6 +224,7 @@
                                 <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Alerts</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">a</kbd></span></div>
                                 <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Watchlist</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">w</kbd></span></div>
                                 <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Comparator</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">c</kbd></span></div>
+                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">History</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">h</kbd></span></div>
                                 <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Settings</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">e</kbd></span></div>
                                 <div class="border-t border-light-500/20 dark:border-dark-500/20 mt-2 pt-2"></div>
                                 <div class="flex justify-between"><span class="text-gray-500 dark:text-gray-400">Actions</span></div>

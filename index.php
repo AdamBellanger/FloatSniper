@@ -8,6 +8,7 @@ if (!isLoggedIn()) {
 }
 
 require_once __DIR__ . '/api/SkinImageHelper.php';
+require_once __DIR__ . '/api/RarityHelper.php';
 
 $db = getDB();
 $userId = $_SESSION['user_id'];
@@ -185,7 +186,10 @@ require_once __DIR__ . '/includes/header.php';
                 <?php foreach ($deals as $deal): ?>
                 <div class="flex items-center justify-between p-3 bg-light-700/30 dark:bg-dark-600/30 rounded-lg">
                     <div class="flex items-center gap-3 flex-1 min-w-0">
-                        <?= SkinImageHelper::img($deal['market_hash_name'], '96x96', 'w-9 h-9 rounded-lg object-contain flex-shrink-0') ?>
+                        <div class="relative flex-shrink-0">
+                            <?= SkinImageHelper::img($deal['market_hash_name'], '96x96', 'w-9 h-9 rounded-lg object-contain') ?>
+                            <span class="absolute -bottom-0.5 -right-0.5"><?= RarityHelper::dot($deal['market_hash_name']) ?></span>
+                        </div>
                         <div class="min-w-0">
                         <p class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate"><?= htmlspecialchars($deal['market_hash_name']) ?></p>
                         <p class="text-xs text-gray-400 dark:text-gray-500"><?= date('d/m H:i', strtotime($deal['found_at'])) ?></p>
@@ -236,7 +240,10 @@ require_once __DIR__ . '/includes/header.php';
                 <?php foreach ($myItems as $mi): ?>
                 <div class="flex items-center justify-between p-2.5 bg-light-700/30 dark:bg-dark-600/30 rounded-lg">
                     <div class="flex items-center gap-2.5 flex-1 min-w-0">
-                        <?= SkinImageHelper::img($mi['market_hash_name'], '64x64', 'w-7 h-7 rounded object-contain flex-shrink-0') ?>
+                        <div class="relative flex-shrink-0">
+                            <?= SkinImageHelper::img($mi['market_hash_name'], '64x64', 'w-7 h-7 rounded object-contain') ?>
+                            <span class="absolute -bottom-0.5 -right-0.5"><?= RarityHelper::dot($mi['market_hash_name']) ?></span>
+                        </div>
                         <p class="text-xs font-medium text-gray-700 dark:text-gray-300 truncate"><?= htmlspecialchars($mi['market_hash_name']) ?></p>
                     </div>
                     <?php if ($mi['target_price']): ?>

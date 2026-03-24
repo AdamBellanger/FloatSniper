@@ -16,6 +16,8 @@ return [
     'nav_alerts' => 'Alertes',
     'nav_watchlist' => 'Watchlist',
     'nav_compare' => 'Comparateur',
+    'nav_trending' => 'Tendances',
+    'nav_history' => 'Historique',
     'nav_settings' => 'Paramètres',
 
     // ===== Dashboard (index.php) =====
@@ -398,6 +400,19 @@ return [
     'currency_saved' => 'Devise mise a jour.',
     'save_currency' => 'Sauvegarder la devise',
 
+    // ===== Tendances =====
+    'trending_subtitle' => 'Skins populaires et plus gros mouvements de prix',
+    'most_tracked' => 'Les plus suivis',
+    'by_users' => 'Par utilisateurs',
+    'hot_deals_week' => 'Meilleurs deals de la semaine',
+    'last_7_days' => '7 derniers jours',
+    'price_movers' => 'Mouvements de prix',
+    'vs_7_days_ago' => 'vs il y a 7 jours',
+    'no_trending_data' => 'Pas assez de données. Commencez à suivre des skins !',
+    'current_price_short' => 'Actuel',
+    '7d_ago' => 'Il y a 7j',
+    'change' => 'Variation',
+
     // ===== Notifications navigateur =====
     'browser_notifications' => 'Notifications navigateur',
     'browser_notifications_desc' => 'Recevez des alertes directement dans votre navigateur',
@@ -405,6 +420,18 @@ return [
     'enable' => 'Activer',
     'blocked' => 'Bloqué',
     'notif_enabled_msg' => 'Notifications activées ! Vous recevrez des alertes pour les deals.',
+
+    // ===== Historique (amélioré) =====
+    'best_snipe' => 'Meilleur snipe',
+    'roi' => 'ROI',
+    'savings_over_time' => 'Économies dans le temps',
+    'last_30_days' => '30 derniers jours',
+    'by_marketplace' => 'Par marketplace',
+    'monthly_savings' => 'Économies mensuelles',
+    'last_6_months' => '6 derniers mois',
+    'top_skins_savings' => 'Top skins par économies',
+    'sniped' => 'snipé(s)',
+    'latest' => 'récents',
 
     // ===== Stripe / Paiement =====
     'payment_success' => 'Paiement réussi ! Votre plan a été mis à jour.',

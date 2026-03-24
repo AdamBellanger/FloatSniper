@@ -16,6 +16,8 @@ return [
     'nav_alerts' => 'Alerts',
     'nav_watchlist' => 'Watchlist',
     'nav_compare' => 'Comparator',
+    'nav_trending' => 'Trending',
+    'nav_history' => 'History',
     'nav_settings' => 'Settings',
 
     // ===== Dashboard (index.php) =====
@@ -398,6 +400,19 @@ return [
     'currency_saved' => 'Currency updated.',
     'save_currency' => 'Save currency',
 
+    // ===== Trending =====
+    'trending_subtitle' => 'Most popular skins and biggest price moves',
+    'most_tracked' => 'Most Tracked',
+    'by_users' => 'By users',
+    'hot_deals_week' => 'Hot Deals This Week',
+    'last_7_days' => 'Last 7 days',
+    'price_movers' => 'Price Movers',
+    'vs_7_days_ago' => 'vs 7 days ago',
+    'no_trending_data' => 'Not enough data yet. Start tracking skins!',
+    'current_price_short' => 'Now',
+    '7d_ago' => '7d ago',
+    'change' => 'Change',
+
     // ===== Browser Notifications =====
     'browser_notifications' => 'Browser notifications',
     'browser_notifications_desc' => 'Receive push alerts directly in your browser',
@@ -405,6 +420,18 @@ return [
     'enable' => 'Enable',
     'blocked' => 'Blocked',
     'notif_enabled_msg' => 'Browser notifications enabled! You\'ll receive alerts for deals.',
+
+    // ===== History (enhanced) =====
+    'best_snipe' => 'Best snipe',
+    'roi' => 'ROI',
+    'savings_over_time' => 'Savings Over Time',
+    'last_30_days' => 'Last 30 days',
+    'by_marketplace' => 'By Marketplace',
+    'monthly_savings' => 'Monthly Savings',
+    'last_6_months' => 'Last 6 months',
+    'top_skins_savings' => 'Top Skins by Savings',
+    'sniped' => 'sniped',
+    'latest' => 'latest',
 
     // ===== Stripe / Payment =====
     'payment_success' => 'Payment successful! Your plan has been updated.',
