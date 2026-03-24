@@ -239,13 +239,29 @@
             };
         })();
 
-        // ===== Global Search (header) =====
-        (function() {
-            const input = document.getElementById('global-search-input');
-            const dropdown = document.getElementById('global-search-dropdown');
+        // ===== Skin Autocomplete Engine (shared) =====
+        window.SkinAutocomplete = function(config) {
+            const input = document.getElementById(config.inputId);
+            const dropdown = document.getElementById(config.dropdownId);
             if (!input || !dropdown) return;
+
             let debounceTimer = null;
             let currentIndex = -1;
+            let activeCategory = '';
+            const categories = [
+                { key: '', label: 'All' },
+                { key: 'weapons', label: 'Weapons' },
+                { key: 'knives', label: 'Knives' },
+                { key: 'gloves', label: 'Gloves' },
+                { key: 'agents', label: 'Agents' },
+                { key: 'stickers', label: 'Stickers' },
+                { key: 'graffiti', label: 'Graffiti' },
+                { key: 'containers', label: 'Containers' },
+                { key: 'keychains', label: 'Keychains' },
+                { key: 'patches', label: 'Patches' },
+                { key: 'collectibles', label: 'Collectibles' },
+                { key: 'music', label: 'Music Kits' },
+            ];
 
             function highlight(text, query) {
                 const words = query.toLowerCase().split(/\s+/);
@@ -258,55 +274,99 @@
                 return result;
             }
 
+            function buildCategoryBar() {
+                return '<div class="flex gap-1 px-3 py-2 border-b border-light-500/20 dark:border-dark-500/20 overflow-x-auto scrollbar-none flex-nowrap">' +
+                    categories.map(c =>
+                        `<button type="button" data-cat="${c.key}" class="cat-btn shrink-0 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors ${c.key === activeCategory ? 'bg-accent text-white' : 'bg-light-600 dark:bg-dark-500 text-gray-500 dark:text-gray-400 hover:bg-accent/20 hover:text-accent'}">${c.label}</button>`
+                    ).join('') + '</div>';
+            }
+
             function showResults(results, query) {
-                if (!results.length) { dropdown.classList.add('hidden'); return; }
                 currentIndex = -1;
-                dropdown.innerHTML = results.map((name, i) =>
-                    `<div class="gs-item px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-accent/10 cursor-pointer transition-colors" data-index="${i}" data-value="${name.replace(/"/g, '&quot;')}">${highlight(name, query)}</div>`
-                ).join('');
+                const catBar = buildCategoryBar();
+                const items = results.length
+                    ? results.map((name, i) =>
+                        `<div class="ac-item px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-accent/10 cursor-pointer transition-colors" data-index="${i}" data-value="${name.replace(/"/g, '&quot;')}">${highlight(name, query)}</div>`
+                    ).join('')
+                    : '<div class="px-4 py-3 text-xs text-gray-400 dark:text-gray-500 text-center">No results</div>';
+                dropdown.innerHTML = catBar + '<div class="ac-results max-h-56 overflow-y-auto">' + items + '</div>';
                 dropdown.classList.remove('hidden');
             }
 
-            function goToSkin(name) {
-                window.location.href = '/FloatSniper/views/tracker.php?search=' + encodeURIComponent(name);
+            function doSearch() {
+                const q = input.value.trim();
+                if (q.length < 2) { dropdown.classList.add('hidden'); return; }
+                let url = '/FloatSniper/api/search_skins.php?q=' + encodeURIComponent(q);
+                if (activeCategory) url += '&cat=' + activeCategory;
+                fetch(url)
+                    .then(r => r.json())
+                    .then(data => showResults(data, q))
+                    .catch(() => dropdown.classList.add('hidden'));
             }
 
             input.addEventListener('input', function() {
-                const q = this.value.trim();
                 clearTimeout(debounceTimer);
-                if (q.length < 2) { dropdown.classList.add('hidden'); return; }
-                debounceTimer = setTimeout(() => {
-                    fetch('/FloatSniper/api/search_skins.php?q=' + encodeURIComponent(q))
-                        .then(r => r.json())
-                        .then(data => showResults(data, q))
-                        .catch(() => dropdown.classList.add('hidden'));
-                }, 200);
+                if (this.value.trim().length < 2) { dropdown.classList.add('hidden'); return; }
+                debounceTimer = setTimeout(doSearch, 200);
             });
 
             dropdown.addEventListener('click', function(e) {
-                const item = e.target.closest('.gs-item');
-                if (item) goToSkin(item.dataset.value);
+                const catBtn = e.target.closest('.cat-btn');
+                if (catBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    activeCategory = catBtn.dataset.cat;
+                    doSearch();
+                    return;
+                }
+                const item = e.target.closest('.ac-item');
+                if (item) {
+                    if (config.onSelect) {
+                        config.onSelect(item.dataset.value);
+                    } else {
+                        input.value = item.dataset.value;
+                    }
+                    dropdown.classList.add('hidden');
+                }
             });
 
             input.addEventListener('keydown', function(e) {
-                const items = dropdown.querySelectorAll('.gs-item');
+                const items = dropdown.querySelectorAll('.ac-item');
                 if (!items.length || dropdown.classList.contains('hidden')) {
-                    if (e.key === 'Enter' && this.value.trim().length >= 2) {
+                    if (e.key === 'Enter' && this.value.trim().length >= 2 && config.onSelect) {
                         e.preventDefault();
-                        goToSkin(this.value.trim());
+                        config.onSelect(this.value.trim());
                     }
                     return;
                 }
                 if (e.key === 'ArrowDown') { e.preventDefault(); currentIndex = Math.min(currentIndex + 1, items.length - 1); items.forEach((el, i) => el.classList.toggle('bg-accent/10', i === currentIndex)); items[currentIndex].scrollIntoView({ block: 'nearest' }); }
                 else if (e.key === 'ArrowUp') { e.preventDefault(); currentIndex = Math.max(currentIndex - 1, 0); items.forEach((el, i) => el.classList.toggle('bg-accent/10', i === currentIndex)); items[currentIndex].scrollIntoView({ block: 'nearest' }); }
-                else if (e.key === 'Enter') { e.preventDefault(); goToSkin(currentIndex >= 0 ? items[currentIndex].dataset.value : this.value.trim()); }
+                else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const val = currentIndex >= 0 ? items[currentIndex].dataset.value : this.value.trim();
+                    if (config.onSelect) config.onSelect(val);
+                    else input.value = val;
+                    dropdown.classList.add('hidden');
+                }
                 else if (e.key === 'Escape') { dropdown.classList.add('hidden'); }
             });
 
             document.addEventListener('click', function(e) {
-                if (!e.target.closest('#global-search')) dropdown.classList.add('hidden');
+                if (!e.target.closest('#' + (config.containerId || config.inputId))) dropdown.classList.add('hidden');
             });
-        })();
+
+            return { doSearch, setCategory: function(cat) { activeCategory = cat; doSearch(); } };
+        };
+
+        // ===== Global Search (header) =====
+        SkinAutocomplete({
+            inputId: 'global-search-input',
+            dropdownId: 'global-search-dropdown',
+            containerId: 'global-search',
+            onSelect: function(name) {
+                window.location.href = '/FloatSniper/views/tracker.php?search=' + encodeURIComponent(name);
+            }
+        });
     </script>
 </body>
 </html>

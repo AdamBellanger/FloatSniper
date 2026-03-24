@@ -306,56 +306,12 @@ new Chart(tCtx, {
 });
 
 // Autocomplete pour le tracker
-(function() {
-    const input = document.getElementById('tracker-input');
-    const dropdown = document.getElementById('tracker-dropdown');
-    let debounceTimer = null;
-    let currentIndex = -1;
-
-    function showResults(results, query) {
-        if (!results.length) { dropdown.classList.add('hidden'); return; }
-        currentIndex = -1;
-        const words = query.toLowerCase().split(/\s+/);
-        dropdown.innerHTML = results.map((name, i) => {
-            let html = name;
-            words.forEach(w => {
-                if (!w) return;
-                const re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-                html = html.replace(re, '<mark class="bg-accent/30 text-inherit rounded px-0.5">$1</mark>');
-            });
-            return `<div class="autocomplete-item px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-accent/10 cursor-pointer transition-colors" data-index="${i}" data-value="${name.replace(/"/g, '&quot;')}">${html}</div>`;
-        }).join('');
-        dropdown.classList.remove('hidden');
+SkinAutocomplete({
+    inputId: 'tracker-input',
+    dropdownId: 'tracker-dropdown',
+    containerId: 'tracker-autocomplete',
+    onSelect: function(name) {
+        document.getElementById('tracker-input').value = name;
     }
-
-    input.addEventListener('input', function() {
-        const q = this.value.trim();
-        clearTimeout(debounceTimer);
-        if (q.length < 2) { dropdown.classList.add('hidden'); return; }
-        debounceTimer = setTimeout(() => {
-            fetch('/FloatSniper/api/search_skins.php?q=' + encodeURIComponent(q))
-                .then(r => r.json())
-                .then(data => showResults(data, q))
-                .catch(() => dropdown.classList.add('hidden'));
-        }, 200);
-    });
-
-    dropdown.addEventListener('click', function(e) {
-        const item = e.target.closest('.autocomplete-item');
-        if (item) { input.value = item.dataset.value; dropdown.classList.add('hidden'); }
-    });
-
-    input.addEventListener('keydown', function(e) {
-        const items = dropdown.querySelectorAll('.autocomplete-item');
-        if (!items.length || dropdown.classList.contains('hidden')) return;
-        if (e.key === 'ArrowDown') { e.preventDefault(); currentIndex = Math.min(currentIndex + 1, items.length - 1); items.forEach((el, i) => el.classList.toggle('bg-accent/10', i === currentIndex)); items[currentIndex].scrollIntoView({ block: 'nearest' }); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); currentIndex = Math.max(currentIndex - 1, 0); items.forEach((el, i) => el.classList.toggle('bg-accent/10', i === currentIndex)); items[currentIndex].scrollIntoView({ block: 'nearest' }); }
-        else if (e.key === 'Enter' && currentIndex >= 0) { e.preventDefault(); input.value = items[currentIndex].dataset.value; dropdown.classList.add('hidden'); }
-        else if (e.key === 'Escape') { dropdown.classList.add('hidden'); }
-    });
-
-    document.addEventListener('click', function(e) {
-        if (!e.target.closest('#tracker-autocomplete')) dropdown.classList.add('hidden');
-    });
-})();
+});
 </script>

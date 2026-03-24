@@ -49,9 +49,14 @@ if (empty($skinNames)) {
 }
 
 // Recherche fuzzy : séparer les mots de la requête, chaque mot doit matcher
+// Résultats triés par pertinence : armes/couteaux/gants en priorité
 $queryWords = preg_split('/\s+/', mb_strtolower($query));
-$results = [];
-$count = 0;
+$category = $_GET['cat'] ?? '';
+
+// Catégories de priorité
+$priorityHigh = [];   // Armes, couteaux, gants (avec condition wear)
+$priorityMed = [];    // Agents, stickers avec condition
+$priorityLow = [];    // Graffiti, stickers, cases, keys, patches, etc.
 
 foreach ($skinNames as $name) {
     $nameLower = mb_strtolower($name);
@@ -62,11 +67,82 @@ foreach ($skinNames as $name) {
             break;
         }
     }
-    if ($match) {
-        $results[] = $name;
-        $count++;
-        if ($count >= 15) break;
+    if (!$match) continue;
+
+    // Filtrage par catégorie si demandé
+    if ($category !== '') {
+        $skip = true;
+        $hasCond = preg_match('/\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)/', $name);
+        switch ($category) {
+            case 'weapons':
+                $skip = !$hasCond
+                    || str_starts_with($name, 'Sealed Graffiti')
+                    || str_starts_with($name, 'Sticker')
+                    || str_starts_with($name, '★');
+                break;
+            case 'knives':
+                $skip = !str_starts_with($name, '★') || str_contains($name, 'Gloves') || str_contains($name, 'Hand Wraps');
+                break;
+            case 'gloves':
+                $skip = !(str_contains($name, 'Gloves') || str_contains($name, 'Hand Wraps'));
+                break;
+            case 'stickers':
+                $skip = !str_starts_with($name, 'Sticker');
+                break;
+            case 'graffiti':
+                $skip = !str_starts_with($name, 'Sealed Graffiti');
+                break;
+            case 'agents':
+                // Agents have "Name | Faction" format but NO wear condition
+                $skip = !str_contains($name, ' | ')
+                    || $hasCond
+                    || str_starts_with($name, 'Sticker')
+                    || str_starts_with($name, 'Sealed Graffiti')
+                    || str_starts_with($name, 'Patch')
+                    || str_starts_with($name, 'Music Kit')
+                    || str_starts_with($name, 'Charm')
+                    || str_starts_with($name, '★');
+                break;
+            case 'containers':
+                $skip = !(preg_match('/ Case$/', $name) || str_ends_with($name, ' Key')
+                    || str_starts_with($name, 'Sticker Capsule') || str_contains($name, 'Souvenir Package')
+                    || str_starts_with($name, 'Sealed Dead Hand') || str_starts_with($name, 'Autograph Capsule'));
+                break;
+            case 'keychains':
+                $skip = !str_starts_with($name, 'Charm');
+                break;
+            case 'patches':
+                $skip = !str_starts_with($name, 'Patch');
+                break;
+            case 'collectibles':
+                $skip = !(str_contains($name, 'Collectible Pin') || str_contains($name, 'Medal')
+                    || str_contains($name, 'Trophy') || str_contains($name, 'Pass'));
+                break;
+            case 'music':
+                $skip = !str_starts_with($name, 'Music Kit');
+                break;
+        }
+        if ($skip) continue;
+    }
+
+    // Classer par priorité
+    $hasCondition = preg_match('/\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)/', $name);
+    $isGraffiti = str_starts_with($name, 'Sealed Graffiti');
+    $isSticker = str_starts_with($name, 'Sticker');
+    $isPatch = str_starts_with($name, 'Patch');
+    $isMusicKit = str_starts_with($name, 'Music Kit');
+    $isCase = preg_match('/ Case$/', $name) || str_contains($name, ' Key');
+
+    if ($hasCondition && !$isGraffiti && !$isSticker) {
+        $priorityHigh[] = $name;
+    } elseif ($isSticker || $isGraffiti || $isPatch || $isMusicKit) {
+        $priorityLow[] = $name;
+    } else {
+        $priorityMed[] = $name;
     }
 }
+
+// Assembler les résultats par priorité, max 25
+$results = array_slice(array_merge($priorityHigh, $priorityMed, $priorityLow), 0, 25);
 
 echo json_encode($results, JSON_UNESCAPED_UNICODE);
