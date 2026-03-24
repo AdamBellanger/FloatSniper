@@ -222,7 +222,6 @@ class PatternHelper {
             570 => ['Black Pearl', '#1f2937', 'bg-gray-800/30 text-gray-300'],
             571 => ['Emerald', '#059669', 'bg-emerald-600/20 text-emerald-400'],
             // Gamma phases
-            568 => ['Ruby', '#ef4444', 'bg-red-600/20 text-red-400'],
             617 => ['Gamma P1', '#84cc16', 'bg-lime-500/15 text-lime-400'],
             618 => ['Gamma P2', '#22c55e', 'bg-green-500/15 text-green-400'],
             619 => ['Gamma P3', '#06b6d4', 'bg-cyan-500/15 text-cyan-400'],

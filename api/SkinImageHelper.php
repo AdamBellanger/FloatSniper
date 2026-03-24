@@ -12,34 +12,92 @@ class SkinImageHelper {
     private static ?array $localIndex = null;
 
     /**
+     * Strip condition and StatTrak/Souvenir prefix to get base skin name
+     */
+    public static function baseName(string $name): string {
+        // Remove StatTrak™ or Souvenir prefix
+        $base = preg_replace('/^(StatTrak™ |Souvenir )/', '', $name);
+        // Remove condition suffix
+        $base = preg_replace('/ \((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/', '', $base);
+        return $base;
+    }
+
+    /**
      * Get local image path if it exists on disk
+     * Uses FN image for all conditions — visually identical enough
      */
     public static function getLocalUrl(string $marketHashName): ?string {
         self::loadLocalIndex();
+
+        // 1. Direct match in index
         $filename = self::$localIndex[$marketHashName] ?? null;
         if ($filename && file_exists(self::SKINS_DIR . '/' . $filename)) {
             return self::SKINS_WEB_PATH . $filename;
         }
-        // Also try generated filename directly
-        $filename = self::skinFilename($marketHashName);
-        if (file_exists(self::SKINS_DIR . '/' . $filename)) {
+
+        // 2. Try base name (without condition & prefix) in index
+        $base = self::baseName($marketHashName);
+        $filename = self::$localIndex[$base] ?? null;
+        if ($filename && file_exists(self::SKINS_DIR . '/' . $filename)) {
             return self::SKINS_WEB_PATH . $filename;
         }
+
+        // 3. Try FN version in index
+        $fnName = $base . ' (Factory New)';
+        $filename = self::$localIndex[$fnName] ?? null;
+        if ($filename && file_exists(self::SKINS_DIR . '/' . $filename)) {
+            return self::SKINS_WEB_PATH . $filename;
+        }
+
+        // 4. Try ★ prefix version (knives/gloves)
+        if (!str_starts_with($base, '★')) {
+            $starBase = '★ ' . $base;
+            $filename = self::$localIndex[$starBase] ?? self::$localIndex[$starBase . ' (Factory New)'] ?? null;
+            if ($filename && file_exists(self::SKINS_DIR . '/' . $filename)) {
+                return self::SKINS_WEB_PATH . $filename;
+            }
+        }
+
+        // 5. Try generated filenames on disk directly
+        $namesToTry = [$marketHashName, $base, $fnName];
+        foreach ($namesToTry as $n) {
+            $filename = self::skinFilename($n);
+            if (file_exists(self::SKINS_DIR . '/' . $filename)) {
+                return self::SKINS_WEB_PATH . $filename;
+            }
+        }
+
+        // 6. Try base name filename (most common pattern for existing images)
+        $baseFilename = self::skinFilename($base);
+        if (file_exists(self::SKINS_DIR . '/' . $baseFilename)) {
+            return self::SKINS_WEB_PATH . $baseFilename;
+        }
+
         return null;
     }
 
     /**
      * Get image URL — local first, then Steam CDN fallback
+     * FN image is used for all conditions
      */
     public static function getImageUrl(string $marketHashName, string $size = '256x256'): ?string {
         // Try local file first
         $local = self::getLocalUrl($marketHashName);
         if ($local) return $local;
 
-        // Fallback to Steam CDN
+        // Fallback to Steam CDN — try all name variants
         $iconUrl = self::getIconUrl($marketHashName);
-        if (!$iconUrl) return null;
-        return self::STEAM_CDN . $iconUrl . '/' . $size;
+        if ($iconUrl) return self::STEAM_CDN . $iconUrl . '/' . $size;
+
+        // Try base name and FN variant in CDN cache
+        $base = self::baseName($marketHashName);
+        $variants = [$base, $base . ' (Factory New)'];
+        foreach ($variants as $v) {
+            $iconUrl = self::getIconUrl($v);
+            if ($iconUrl) return self::STEAM_CDN . $iconUrl . '/' . $size;
+        }
+
+        return null;
     }
 
     /**
