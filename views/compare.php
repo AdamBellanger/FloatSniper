@@ -60,7 +60,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <div>
                     <span class="text-xs text-gray-400 dark:text-gray-500"><?= __('min_price_label') ?></span>
                     <p class="text-2xl font-bold <?= $isBest ? 'text-accent' : 'text-gray-900 dark:text-white' ?>">
-                        <?= formatSkinPrice($data['min_price']) ?>
+                        <?= formatSkinPrice($data['min_price'] ?? 0) ?>
                     </p>
                 </div>
                 <div class="flex justify-between">

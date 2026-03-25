@@ -145,7 +145,6 @@
                 'w': '/FloatSniper/views/watchlist.php',
                 'c': '/FloatSniper/views/compare.php',
                 'r': '/FloatSniper/views/trending.php',
-                'h': '/FloatSniper/views/history.php',
                 'e': '/FloatSniper/views/settings.php',
             };
 
@@ -224,7 +223,6 @@
                                 <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Alerts</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">a</kbd></span></div>
                                 <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Watchlist</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">w</kbd></span></div>
                                 <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Comparator</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">c</kbd></span></div>
-                                <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">History</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">h</kbd></span></div>
                                 <div class="flex justify-between items-center"><span class="text-gray-600 dark:text-gray-300">Settings</span><span class="flex gap-1"><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">g</kbd><kbd class="px-1.5 py-0.5 bg-light-600 dark:bg-dark-500 rounded text-[10px] font-mono">e</kbd></span></div>
                                 <div class="border-t border-light-500/20 dark:border-dark-500/20 mt-2 pt-2"></div>
                                 <div class="flex justify-between"><span class="text-gray-500 dark:text-gray-400">Actions</span></div>
@@ -286,11 +284,20 @@
                 const catBar = buildCategoryBar();
                 const items = results.length
                     ? results.map((name, i) =>
-                        `<div class="ac-item px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-accent/10 cursor-pointer transition-colors" data-index="${i}" data-value="${name.replace(/"/g, '&quot;')}">${highlight(name, query)}</div>`
+                        `<div class="ac-item flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-accent/10 cursor-pointer transition-colors" data-index="${i}" data-value="${name.replace(/"/g, '&quot;')}">` +
+                        `<img data-skin="${name.replace(/"/g, '&quot;')}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="ac-skin-img w-8 h-8 rounded object-contain bg-light-600 dark:bg-dark-600 flex-shrink-0" loading="lazy" onerror="this.style.display='none'">` +
+                        `<span class="truncate">${highlight(name, query)}</span></div>`
                     ).join('')
                     : '<div class="px-4 py-3 text-xs text-gray-400 dark:text-gray-500 text-center">No results</div>';
                 dropdown.innerHTML = catBar + '<div class="ac-results max-h-56 overflow-y-auto">' + items + '</div>';
                 dropdown.classList.remove('hidden');
+                // Lazy-load images
+                dropdown.querySelectorAll('.ac-skin-img[data-skin]').forEach(img => {
+                    fetch('/FloatSniper/api/skin_image.php?name=' + encodeURIComponent(img.dataset.skin))
+                        .then(r => r.json())
+                        .then(d => { if (d.url) img.src = d.url; else img.style.display = 'none'; })
+                        .catch(() => img.style.display = 'none');
+                });
             }
 
             function doSearch() {

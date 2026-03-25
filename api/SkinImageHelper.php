@@ -77,7 +77,7 @@ class SkinImageHelper {
     }
 
     /**
-     * Get image URL — local first, then Steam CDN fallback
+     * Get image URL — local first, then Steam CDN cache, then live Steam API
      * FN image is used for all conditions
      */
     public static function getImageUrl(string $marketHashName, string $size = '256x256'): ?string {
@@ -85,16 +85,65 @@ class SkinImageHelper {
         $local = self::getLocalUrl($marketHashName);
         if ($local) return $local;
 
-        // Fallback to Steam CDN — try all name variants
-        $iconUrl = self::getIconUrl($marketHashName);
-        if ($iconUrl) return self::STEAM_CDN . $iconUrl . '/' . $size;
-
-        // Try base name and FN variant in CDN cache
+        // Fallback to Steam CDN — try all name variants from cache
         $base = self::baseName($marketHashName);
-        $variants = [$base, $base . ' (Factory New)'];
+        $variants = [$marketHashName, $base, $base . ' (Factory New)'];
+        if (!str_starts_with($base, '★')) {
+            $variants[] = '★ ' . $base;
+            $variants[] = '★ ' . $base . ' (Factory New)';
+        }
         foreach ($variants as $v) {
             $iconUrl = self::getIconUrl($v);
             if ($iconUrl) return self::STEAM_CDN . $iconUrl . '/' . $size;
+        }
+
+        // Last resort: fetch live from Steam Market API and cache it
+        $iconUrl = self::fetchIconFromSteam($marketHashName);
+        if ($iconUrl) return self::STEAM_CDN . $iconUrl . '/' . $size;
+
+        return null;
+    }
+
+    /**
+     * Fetch icon_url from Steam Market search API and cache it
+     */
+    public static function fetchIconFromSteam(string $marketHashName): ?string {
+        $base = self::baseName($marketHashName);
+        $fnName = $base . ' (Factory New)';
+        $namesToTry = [$fnName, $marketHashName];
+        if (!str_starts_with($base, '★')) {
+            $namesToTry[] = '★ ' . $fnName;
+        }
+
+        foreach ($namesToTry as $name) {
+            $url = 'https://steamcommunity.com/market/search/render/?query='
+                 . urlencode($name)
+                 . '&start=0&count=1&search_descriptions=0&sort_column=default&sort_dir=desc&appid=730&norender=1';
+
+            $ctx = stream_context_create(['http' => [
+                'timeout' => 5,
+                'header' => "Accept: application/json\r\n",
+                'ignore_errors' => true,
+            ]]);
+            $json = @file_get_contents($url, false, $ctx);
+            if (!$json) continue;
+
+            $data = json_decode($json, true);
+            $results = $data['results'] ?? [];
+            if (empty($results)) continue;
+
+            $iconUrl = $results[0]['asset_description']['icon_url'] ?? null;
+            if ($iconUrl) {
+                // Cache it for future use
+                self::saveIconUrl($name, $iconUrl);
+                // Also cache under base name for other conditions
+                self::loadCache();
+                if (!isset(self::$cache[$base])) {
+                    self::$cache[$base] = $iconUrl;
+                    self::writeCache();
+                }
+                return $iconUrl;
+            }
         }
 
         return null;
