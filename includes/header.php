@@ -231,6 +231,11 @@ $currentUser = currentUser();
                 ['url' => '/FloatSniper/views/trending.php', 'icon' => 'M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z', 'label' => __('nav_trending')],
             ];
 
+            // Portfolio — only visible if user has Steam linked
+            if ($currentUser && !empty($currentUser['steam_id'])) {
+                $navItems[] = ['url' => '/FloatSniper/views/portfolio.php', 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4', 'label' => __('nav_portfolio')];
+            }
+
             $currentPage = $_SERVER['REQUEST_URI'];
             foreach ($navItems as $item):
                 $isActive = ($currentPage === $item['url'] ||
@@ -323,8 +328,9 @@ $currentUser = currentUser();
     <main class="lg:ml-60 min-h-screen">
         <!-- Top bar -->
         <header class="sticky top-0 z-30 bg-light-900/80 dark:bg-dark-900/80 backdrop-blur-xl border-b border-light-500/20 dark:border-dark-500/20">
-            <div class="flex items-center justify-between px-6 lg:px-8 py-3">
-                <div class="flex items-center gap-4">
+            <div class="flex items-center px-6 lg:px-8 py-3">
+                <!-- Left: hamburger + title -->
+                <div class="flex items-center gap-4 min-w-0 shrink-0">
                     <!-- Mobile hamburger -->
                     <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-light-600/50 dark:hover:bg-dark-600/50 text-gray-500 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -338,17 +344,21 @@ $currentUser = currentUser();
                         <?php endif; ?>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <!-- Search -->
-                    <div class="relative hidden md:block" id="global-search">
+
+                <!-- Center: Search bar -->
+                <div class="flex-1 flex justify-center px-4">
+                    <div class="relative hidden md:block w-full max-w-md" id="global-search">
                         <input type="text" id="global-search-input" autocomplete="off" placeholder="<?= __('search_skin') ?>"
-                               class="w-64 lg:w-72 bg-light-700/60 dark:bg-dark-700/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2 pl-10 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-accent/40 focus:ring-2 focus:ring-accent/10 transition-all">
+                               class="w-full bg-light-700/60 dark:bg-dark-700/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2 pl-10 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-accent/40 focus:ring-2 focus:ring-accent/10 transition-all">
                         <svg class="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
-                        <div id="global-search-dropdown" class="hidden absolute z-50 w-full mt-1 bg-light-700 dark:bg-dark-600 border border-light-500/50 dark:border-dark-500/50 rounded-xl shadow-xl max-h-64 overflow-y-auto"></div>
+                        <div id="global-search-dropdown" class="hidden absolute z-50 w-full mt-1 bg-light-700 dark:bg-dark-600 border border-light-500/50 dark:border-dark-500/50 rounded-xl shadow-xl max-h-80 overflow-y-auto"></div>
                     </div>
-                    <!-- Notifications -->
+                </div>
+
+                <!-- Right: Notifications -->
+                <div class="flex items-center gap-3 shrink-0">
                     <?php
                     $unreadAlertCount = 0;
                     if (isLoggedIn()) {

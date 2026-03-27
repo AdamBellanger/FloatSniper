@@ -131,6 +131,35 @@ CREATE TABLE IF NOT EXISTS rate_limits (
     INDEX idx_expires (expires_at)
 );
 
+-- Portfolio: inventaire Steam caché localement
+CREATE TABLE IF NOT EXISTS user_inventory (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    market_hash_name VARCHAR(255) NOT NULL,
+    quantity INT DEFAULT 1,
+    asset_id VARCHAR(30) DEFAULT NULL,
+    icon_url VARCHAR(500) DEFAULT NULL,
+    tradable TINYINT(1) DEFAULT 1,
+    unit_price DECIMAL(10,2) DEFAULT NULL,
+    price_source VARCHAR(20) DEFAULT NULL,
+    total_value DECIMAL(10,2) DEFAULT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_user (user_id),
+    UNIQUE KEY unique_user_asset (user_id, asset_id)
+);
+
+-- Portfolio: snapshots de valeur totale pour graphique d'évolution
+CREATE TABLE IF NOT EXISTS portfolio_snapshots (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    total_value DECIMAL(12,2) NOT NULL,
+    item_count INT NOT NULL,
+    snapshot_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_user_date (user_id, snapshot_at)
+);
+
 -- Historique personnel (deals achetés/économies)
 CREATE TABLE IF NOT EXISTS user_deal_history (
     id INT AUTO_INCREMENT PRIMARY KEY,

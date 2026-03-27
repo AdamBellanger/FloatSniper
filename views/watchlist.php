@@ -158,6 +158,8 @@ require_once __DIR__ . '/../includes/header.php';
     </form>
 </div>
 
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>
+
 <script>
 SkinAutocomplete({
     inputId: 'skin-input',
@@ -168,5 +170,3 @@ SkinAutocomplete({
     }
 });
 </script>
-
-<?php require_once __DIR__ . '/../includes/footer.php'; ?>

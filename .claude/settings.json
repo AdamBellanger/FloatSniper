@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \":*)",
+      "Bash(grep -r render node_modules/@remotion/three/dist/ --include=*.js -l)",
+      "Bash(/c/xampp/mysql/bin/mysql -u root -e \":*)",
+      "Bash(/c/xampp/mysql/bin/mysql -u root saas_csfloat -e \"SELECT id, username, steam_id, plan FROM users WHERE username LIKE ''%not120%'' OR username LIKE ''%120fps%'';\")",
+      "Bash(/c/xampp/mysql/bin/mysql -u root saas_csfloat -e \"SELECT id, username, steam_id, plan FROM users;\")",
+      "Bash(/c/xampp/mysql/bin/mysql -u root saas_csfloat -e \"UPDATE users SET plan = ''premium'' WHERE id = 2;\")",
+      "Bash(/c/xampp/php/php test_prices.php)",
+      "Bash(/c/xampp/php/php.exe c:/xampp/htdocs/FloatSniper/test_csfloat.php)",
+      "Bash(/c/xampp/php/php.exe -r \"echo count\\(json_decode\\(file_get_contents\\(''''php://stdin''''\\),true\\)\\);\")",
+      "Bash(curl -s http://localhost/FloatSniper/api/search_skins.php?q=ak-47)",
+      "Bash(/c/xampp/php/php.exe -r \"print_r\\(json_decode\\(file_get_contents\\(''''php://stdin''''\\),true\\)\\);\")"
+    ],
+    "additionalDirectories": [
+      "C:\\xampp\\htdocs\\floatsniper-promo"
+    ]
+  }
+}
