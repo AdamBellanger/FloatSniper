@@ -364,6 +364,7 @@ return [
     'remove_photo' => 'Supprimer la photo',
     'change_password' => 'Mot de passe',
     'change_password_desc' => 'Modifiez votre mot de passe',
+    'set_password' => 'Définir un mot de passe',
     'current_password' => 'Mot de passe actuel',
     'current_password_placeholder' => 'Votre mot de passe actuel',
     'new_password' => 'Nouveau mot de passe',

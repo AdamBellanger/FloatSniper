@@ -164,12 +164,12 @@ $currentUser = currentUser();
 
         /* Plan badge glow */
         .plan-badge-pro {
-            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-            box-shadow: 0 0 12px rgba(108, 92, 231, 0.3);
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
         }
         .plan-badge-premium {
-            background: linear-gradient(135deg, #fdcb6e, #e17055);
-            box-shadow: 0 0 12px rgba(253, 203, 110, 0.3);
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
         }
 
         /* Mobile sidebar overlay */
@@ -307,7 +307,12 @@ $currentUser = currentUser();
                             $planClass = $plan === 'premium' ? 'plan-badge-premium' : ($plan === 'pro' ? 'plan-badge-pro' : 'bg-gray-400/20 text-gray-500');
                             $planTextClass = $plan !== 'free' ? 'text-white' : '';
                             ?>
-                            <span class="inline-flex items-center px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wider <?= $planClass ?> <?= $planTextClass ?>">
+                            <span class="inline-flex items-center gap-0.5 px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wider <?= $planClass ?> <?= $planTextClass ?>">
+                                <?php if ($plan === 'pro'): ?>
+                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                <?php elseif ($plan === 'premium'): ?>
+                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 9l4-5h10l4 5-9 13L3 9z"/></svg>
+                                <?php endif; ?>
                                 <?= $plan ?>
                             </span>
                         </div>

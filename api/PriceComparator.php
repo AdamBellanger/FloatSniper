@@ -68,7 +68,7 @@ class PriceComparator {
                 'color' => 'blue-400',
                 'fee' => '15%',
                 'fee_pct' => 15.0,
-                'url' => fn($name) => 'https://steamcommunity.com/market/listings/730/' . urlencode($name),
+                'url' => fn($name) => 'https://steamcommunity.com/market/listings/730/' . rawurlencode($name),
             ],
         ];
     }

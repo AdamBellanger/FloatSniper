@@ -14,6 +14,9 @@ CREATE TABLE IF NOT EXISTS users (
     steam_id VARCHAR(20) DEFAULT NULL,
     plan ENUM('free', 'pro', 'premium') DEFAULT 'free',
     is_admin TINYINT(1) DEFAULT 0,
+    stripe_customer_id VARCHAR(255) DEFAULT NULL,
+    stripe_subscription_id VARCHAR(255) DEFAULT NULL,
+    has_password TINYINT(1) DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_email (email),
@@ -180,4 +183,17 @@ CREATE TABLE IF NOT EXISTS user_deal_history (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (deal_id) REFERENCES deals(id) ON DELETE SET NULL,
     INDEX idx_user (user_id)
+);
+
+-- Admin audit log
+CREATE TABLE IF NOT EXISTS admin_audit_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    admin_user_id INT NOT NULL,
+    action VARCHAR(50) NOT NULL,
+    target_user_id INT DEFAULT NULL,
+    details TEXT DEFAULT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (admin_user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_admin (admin_user_id),
+    INDEX idx_created (created_at)
 );

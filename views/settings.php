@@ -128,19 +128,30 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     </div>
 
-    <!-- Changer le mot de passe -->
+    <!-- Mot de passe -->
+    <?php $isOAuthOnly = !empty($currentUser['google_id'] ?? $currentUser['steam_id']) && empty($currentUser['has_password']); ?>
     <div data-animate class="bg-light-800 dark:bg-dark-700 border border-light-500/30 dark:border-dark-500/30 rounded-xl">
         <div class="p-5 border-b border-light-500/30 dark:border-dark-500/30">
-            <h2 class="text-sm font-semibold text-gray-900 dark:text-white"><?= __('change_password') ?></h2>
-            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1"><?= __('change_password_desc') ?></p>
+            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">
+                <?= $isOAuthOnly ? (__('set_password') ?? (getLang() === 'fr' ? 'Définir un mot de passe' : 'Set a password')) : __('change_password') ?>
+            </h2>
+            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                <?php if ($isOAuthOnly): ?>
+                    <?= getLang() === 'fr' ? 'Vous êtes connecté via ' . ($currentUser['google_id'] ? 'Google' : 'Steam') . '. Définissez un mot de passe pour pouvoir aussi vous connecter par email.' : 'You\'re logged in via ' . ($currentUser['google_id'] ? 'Google' : 'Steam') . '. Set a password to also log in with your email.' ?>
+                <?php else: ?>
+                    <?= __('change_password_desc') ?>
+                <?php endif; ?>
+            </p>
         </div>
         <div class="p-5 space-y-4">
+            <?php if (!$isOAuthOnly): ?>
             <div>
                 <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5"><?= __('current_password') ?></label>
                 <input type="password" id="current-password"
                        class="w-full bg-light-700 dark:bg-dark-600 border border-light-500/50 dark:border-dark-500/50 rounded-lg px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400 focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/25 transition-all"
                        placeholder="<?= __('current_password_placeholder') ?>">
             </div>
+            <?php endif; ?>
             <div>
                 <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5"><?= __('new_password') ?></label>
                 <input type="password" id="new-password"
@@ -158,8 +169,9 @@ require_once __DIR__ . '/../includes/header.php';
                     <p class="text-xs text-center" id="password-status-text"></p>
                 </div>
             </div>
+            <input type="hidden" id="password-mode" value="<?= $isOAuthOnly ? 'set' : 'change' ?>">
             <button onclick="changePassword()" class="btn-shine btn-shine-wide w-full py-2.5 bg-accent hover:bg-accent-dark text-white text-sm font-medium rounded-lg transition-colors">
-                <?= __('save_password') ?>
+                <?= $isOAuthOnly ? (__('set_password') ?? (getLang() === 'fr' ? 'Définir le mot de passe' : 'Set password')) : __('save_password') ?>
             </button>
         </div>
     </div>
@@ -492,14 +504,17 @@ async function removeAvatar() {
     }
 }
 
-// Change password
+// Change or set password
 async function changePassword() {
-    const current = document.getElementById('current-password').value;
+    const mode = document.getElementById('password-mode').value;
+    const currentEl = document.getElementById('current-password');
+    const current = currentEl ? currentEl.value : '';
     const newPwd = document.getElementById('new-password').value;
     const confirm = document.getElementById('confirm-new-password').value;
 
     const formData = new FormData();
-    formData.append('current_password', current);
+    formData.append('mode', mode);
+    if (mode === 'change') formData.append('current_password', current);
     formData.append('new_password', newPwd);
     formData.append('confirm_password', confirm);
 
@@ -511,18 +526,23 @@ async function changePassword() {
         status.classList.remove('hidden');
 
         if (data.success) {
-            statusText.textContent = <?= json_encode(__('password_changed')) ?>;
+            const msg = mode === 'set'
+                ? <?= json_encode(getLang() === 'fr' ? 'Mot de passe défini ! Vous pouvez maintenant vous connecter par email.' : 'Password set! You can now log in with your email.') ?>
+                : <?= json_encode(__('password_changed')) ?>;
+            statusText.textContent = msg;
             status.querySelector('div').className = 'bg-green-500/10 border border-green-500/20 rounded-lg px-4 py-2';
             statusText.className = 'text-xs text-green-400 text-center';
-            document.getElementById('current-password').value = '';
+            if (currentEl) currentEl.value = '';
             document.getElementById('new-password').value = '';
             document.getElementById('confirm-new-password').value = '';
+            if (mode === 'set') setTimeout(() => location.reload(), 1500);
         } else {
             const errors = {
                 'all_fields_required': <?= json_encode(__('all_fields_required')) ?>,
                 'password_min': <?= json_encode(__('password_min')) ?>,
                 'password_mismatch': <?= json_encode(__('password_mismatch')) ?>,
-                'wrong_current_password': <?= json_encode(__('wrong_current_password')) ?>
+                'wrong_current_password': <?= json_encode(__('wrong_current_password')) ?>,
+                'password_already_set': <?= json_encode(getLang() === 'fr' ? 'Mot de passe déjà défini. Rechargez la page.' : 'Password already set. Reload the page.') ?>
             };
             statusText.textContent = errors[data.error] || data.error;
             status.querySelector('div').className = 'bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2';

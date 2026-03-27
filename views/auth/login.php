@@ -19,11 +19,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = __('all_fields_required');
     } else {
         $db = getDB();
-        $stmt = $db->prepare("SELECT id, username, email, password_hash, totp_enabled, totp_secret, plan FROM users WHERE email = :email");
+        $stmt = $db->prepare("SELECT id, username, email, password_hash, totp_enabled, totp_secret, plan, google_id, steam_id, has_password FROM users WHERE email = :email");
         $stmt->execute([':email' => $email]);
         $user = $stmt->fetch();
 
-        if ($user && password_verify($password, $user['password_hash'])) {
+        if ($user && !$user['has_password'] && ($user['google_id'] || $user['steam_id'])) {
+            $provider = $user['google_id'] ? 'Google' : 'Steam';
+            $error = getLang() === 'fr'
+                ? "Ce compte utilise $provider. Connectez-vous via $provider ou définissez un mot de passe dans vos paramètres."
+                : "This account uses $provider. Log in via $provider or set a password in your settings.";
+        } elseif ($user && password_verify($password, $user['password_hash'])) {
             // Check if 2FA is enabled
             if ($user['totp_enabled'] && $user['totp_secret']) {
                 if (empty($totpCode)) {

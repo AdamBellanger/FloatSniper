@@ -140,6 +140,7 @@ mysql -u root < database/schema.sql
 ```bash
 mysql -u root saas_csfloat < database/migrations/001_add_indexes.sql
 mysql -u root saas_csfloat < database/migrations/002_add_admin_column.sql
+mysql -u root saas_csfloat < database/migrations/003_add_stripe_columns_and_indexes.sql
 ```
 
 5. **Configure Apache**
@@ -258,10 +259,11 @@ FloatSniper/
 │   └── collect_prices.php        # Hourly price snapshot collection
 │
 ├── database/
-│   ├── schema.sql                # Complete database schema (12 tables)
+│   ├── schema.sql                # Complete database schema (13 tables)
 │   └── migrations/
 │       ├── 001_add_indexes.sql   # Performance indexes
-│       └── 002_add_admin_column.sql  # Admin flag + set admin user
+│       ├── 002_add_admin_column.sql  # Admin flag + set admin user
+│       └── 003_add_stripe_columns_and_indexes.sql  # Stripe IDs + audit log
 │
 ├── includes/
 │   ├── header.php                # Sidebar nav, top bar, search, notifications
@@ -322,11 +324,11 @@ FloatSniper/
 
 ---
 
-## Database Schema (12 tables)
+## Database Schema (13 tables)
 
 | Table | Purpose |
 |---|---|
-| `users` | User accounts, auth, OAuth IDs, plan, admin flag |
+| `users` | User accounts, auth, OAuth IDs, plan, admin flag, Stripe IDs |
 | `tracked_items` | Watchlist (user + skin + target price) |
 | `price_history` | Historical price snapshots (min/max/avg) |
 | `deals` | Detected deals with float, pattern, discount % |
@@ -338,6 +340,7 @@ FloatSniper/
 | `user_inventory` | Cached Steam inventory with CSFloat prices |
 | `portfolio_snapshots` | Historical portfolio valuations |
 | `user_deal_history` | Personal purchase history & savings |
+| `admin_audit_log` | Admin actions audit trail |
 
 ---
 

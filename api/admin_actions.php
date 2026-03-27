@@ -55,9 +55,23 @@ switch ($action) {
             exit;
         }
 
+        // Get old plan for audit
+        $stmt = $db->prepare("SELECT plan FROM users WHERE id = :id");
+        $stmt->execute([':id' => $userId]);
+        $oldPlan = $stmt->fetchColumn();
+
         // Update plan
         $stmt = $db->prepare("UPDATE users SET plan = :plan WHERE id = :id");
         $stmt->execute([':plan' => $plan, ':id' => $userId]);
+
+        // Audit log
+        $stmt = $db->prepare("INSERT INTO admin_audit_log (admin_user_id, action, target_user_id, details) VALUES (:admin, :action, :target, :details)");
+        $stmt->execute([
+            ':admin' => $currentUser['id'],
+            ':action' => 'change_plan',
+            ':target' => $userId,
+            ':details' => "Plan changed from '{$oldPlan}' to '{$plan}' for {$targetUser['username']}",
+        ]);
 
         echo json_encode([
             'success' => true,

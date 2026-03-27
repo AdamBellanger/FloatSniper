@@ -63,7 +63,7 @@ function currentUser(): ?array {
     if (!isLoggedIn()) return null;
     static $user = null;
     if ($user === null) {
-        $stmt = getDB()->prepare("SELECT id, username, email, avatar, totp_enabled, google_id, steam_id, plan, is_admin, created_at FROM users WHERE id = :id");
+        $stmt = getDB()->prepare("SELECT id, username, email, avatar, totp_enabled, google_id, steam_id, plan, is_admin, stripe_customer_id, stripe_subscription_id, has_password, created_at FROM users WHERE id = :id");
         $stmt->execute([':id' => $_SESSION['user_id']]);
         $user = $stmt->fetch();
     }
@@ -98,15 +98,9 @@ function requireAuth(): void {
     }
     $_SESSION['last_activity'] = time();
 
-    // Validate IP and User-Agent haven't changed (session hijack detection)
-    $currentIp = $_SERVER['REMOTE_ADDR'] ?? '';
+    // Validate User-Agent hasn't changed (session hijack detection)
+    // Note: IP validation removed — causes false logouts for mobile/VPN users
     $currentUa = $_SERVER['HTTP_USER_AGENT'] ?? '';
-    if (isset($_SESSION['ip']) && $_SESSION['ip'] !== $currentIp) {
-        session_unset();
-        session_destroy();
-        header('Location: ' . APP_URL . '/views/auth/login.php');
-        exit;
-    }
     if (isset($_SESSION['ua']) && $_SESSION['ua'] !== $currentUa) {
         session_unset();
         session_destroy();

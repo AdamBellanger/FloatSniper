@@ -364,6 +364,7 @@ return [
     'remove_photo' => 'Remove photo',
     'change_password' => 'Password',
     'change_password_desc' => 'Change your password',
+    'set_password' => 'Set a password',
     'current_password' => 'Current password',
     'current_password_placeholder' => 'Your current password',
     'new_password' => 'New password',

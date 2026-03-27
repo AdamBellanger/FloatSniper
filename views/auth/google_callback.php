@@ -106,8 +106,8 @@ if (!$user) {
         $randomHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT);
 
         $stmt = $db->prepare("
-            INSERT INTO users (username, email, password_hash, google_id, plan, created_at)
-            VALUES (:username, :email, :password, :gid, 'free', NOW())
+            INSERT INTO users (username, email, password_hash, google_id, has_password, plan, created_at)
+            VALUES (:username, :email, :password, :gid, 0, 'free', NOW())
         ");
         $stmt->execute([
             ':username' => $username,

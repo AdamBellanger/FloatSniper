@@ -406,7 +406,7 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
     <!-- ==================== TRUSTED BY / SPONSORS ==================== -->
     <section id="sponsors" class="py-12 border-y border-gray-200/50 dark:border-dark-500/20 bg-gray-50/50 dark:bg-dark-800/30">
         <div class="max-w-7xl mx-auto px-6 lg:px-8">
-            <p class="text-center text-xs font-semibold uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500 mb-8"><?= getLang() === 'fr' ? 'Compatible avec les principales marketplaces' : 'Compatible with leading marketplaces' ?></p>
+            <p class="text-center text-xs font-semibold uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500 mb-8"><?= getLang() === 'fr' ? 'Intégré aux plateformes et services que vous utilisez' : 'Integrated with the platforms and services you use' ?></p>
             <div class="overflow-hidden relative">
                 <!-- Fade edges -->
                 <div class="absolute left-0 top-0 h-full w-24 bg-gradient-to-r from-gray-50/50 dark:from-dark-800/30 to-transparent z-10 pointer-events-none"></div>
@@ -648,7 +648,7 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                 <!-- Free -->
                 <div class="reveal reveal-delay-1 bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/30 rounded-2xl p-8 text-center hover:shadow-lg transition-shadow">
                     <div class="w-12 h-12 bg-gray-100 dark:bg-dark-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
                     <h3 class="text-xl font-bold text-gray-900 dark:text-white">Free</h3>
                     <p class="text-sm text-gray-400 mt-1 mb-6"><?= __('free_plan_desc') ?></p>
@@ -668,10 +668,10 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                 <!-- Pro (Popular) -->
                 <div class="reveal reveal-delay-2 pricing-popular border-2 border-accent/40 rounded-2xl p-8 text-center relative scale-[1.02] shadow-xl shadow-accent/5 hover:shadow-2xl transition-shadow">
                     <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-accent text-white text-[11px] font-bold rounded-full uppercase tracking-wider shadow-lg"><?= __('popular') ?></div>
-                    <div class="w-12 h-12 bg-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500/15 to-indigo-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                     </div>
-                    <h3 class="text-xl font-bold text-accent">Pro</h3>
+                    <h3 class="text-xl font-bold bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent">Pro</h3>
                     <p class="text-sm text-gray-400 mt-1 mb-6"><?= __('pro_plan_desc') ?></p>
                     <div class="mb-8">
                         <span class="text-5xl font-black text-gray-900 dark:text-white"><?= planPrice('pro') ?></span>
@@ -688,10 +688,10 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
 
                 <!-- Premium -->
                 <div class="reveal reveal-delay-3 bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/30 rounded-2xl p-8 text-center hover:shadow-lg transition-shadow">
-                    <div class="w-12 h-12 bg-gradient-to-br from-amber-500/20 to-orange-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l3.5 7L12 6l3.5 4L19 3M5 21h14"/></svg>
+                    <div class="w-12 h-12 bg-gradient-to-br from-amber-500/15 to-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9l4-5h10l4 5-9 13L3 9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9h18M8 4l-1 5 5 13M16 4l1 5-5 13"/></svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">Premium</h3>
+                    <h3 class="text-xl font-bold bg-gradient-to-r from-amber-500 to-red-500 bg-clip-text text-transparent">Premium</h3>
                     <p class="text-sm text-gray-400 mt-1 mb-6"><?= __('premium_plan_desc') ?></p>
                     <div class="mb-8">
                         <span class="text-5xl font-black text-gray-900 dark:text-white"><?= planPrice('premium') ?></span>

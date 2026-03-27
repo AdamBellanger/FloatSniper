@@ -13,7 +13,7 @@ define('PLAN_PRICES', [
 
 define('CURRENCIES', [
     'EUR' => ['symbol' => "\u{20AC}", 'name' => 'Euro', 'rate' => 1.00, 'position' => 'after'],
-    'USD' => ['symbol' => '$', 'name' => 'US Dollar', 'rate' => 1.08, 'position' => 'before'],
+    'USD' => ['symbol' => '$', 'name' => 'US Dollar', 'rate' => 1.14, 'position' => 'before'],
     'GBP' => ['symbol' => "\u{00A3}", 'name' => 'British Pound', 'rate' => 0.86, 'position' => 'before'],
     'CHF' => ['symbol' => 'CHF', 'name' => 'Swiss Franc', 'rate' => 0.94, 'position' => 'before'],
     'CAD' => ['symbol' => 'CA$', 'name' => 'Canadian Dollar', 'rate' => 1.47, 'position' => 'before'],
@@ -33,6 +33,40 @@ define('CURRENCIES', [
     'MXN' => ['symbol' => 'MX$', 'name' => 'Mexican Peso', 'rate' => 18.50, 'position' => 'before'],
     'ARS' => ['symbol' => 'ARS', 'name' => 'Argentine Peso', 'rate' => 950, 'position' => 'before', 'decimals' => 0],
 ]);
+
+/**
+ * Fetch live EUR→USD rate from ECB, cached 6 hours in file
+ */
+function getLiveUsdRate(): ?float {
+    $cacheFile = __DIR__ . '/../cache/usd_rate.json';
+    if (file_exists($cacheFile)) {
+        $cached = json_decode(file_get_contents($cacheFile), true);
+        if ($cached && isset($cached['rate'], $cached['fetched_at']) && (time() - $cached['fetched_at']) < 21600) {
+            return (float)$cached['rate'];
+        }
+    }
+
+    $xml = @file_get_contents('https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml');
+    if (!$xml) return null;
+
+    if (preg_match("/<Cube currency='USD' rate='([0-9.]+)'/", $xml, $m)) {
+        $rate = (float)$m[1];
+        @file_put_contents($cacheFile, json_encode(['rate' => $rate, 'fetched_at' => time()]));
+        return $rate;
+    }
+    return null;
+}
+
+/**
+ * Get the current USD rate (live with fallback to static)
+ */
+function getUsdRate(): float {
+    static $rate = null;
+    if ($rate === null) {
+        $rate = getLiveUsdRate() ?? CURRENCIES['USD']['rate'];
+    }
+    return $rate;
+}
 
 /**
  * Get active currency code
@@ -89,9 +123,9 @@ function formatSkinPrice(float $usdPrice, ?string $currencyCode = null): string 
         $formatted = number_format($usdPrice, $decimals, '.', $usdPrice >= 10000 ? ',' : '');
         return $currency['symbol'] . $formatted;
     }
-    // Convert USD -> EUR -> target currency
-    $usdRate = CURRENCIES['USD']['rate']; // EUR -> USD rate
-    $eurPrice = $usdPrice / $usdRate;     // USD -> EUR
+    // Convert USD -> EUR -> target currency (live rate with static fallback)
+    $usdRate = getUsdRate();
+    $eurPrice = $usdPrice / $usdRate;
     return formatPrice($eurPrice, $code);
 }
 
