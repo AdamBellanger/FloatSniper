@@ -1,5 +1,14 @@
 <?php
 
+// Secure session configuration
+session_set_cookie_params([
+    'lifetime' => 0,          // Session cookie (expires when browser closes)
+    'path' => '/',
+    'domain' => '',
+    'secure' => ($_SERVER['HTTPS'] ?? '') === 'on',
+    'httponly' => true,        // Prevent JS access to session cookie
+    'samesite' => 'Lax',      // CSRF protection
+]);
 session_start();
 
 require_once __DIR__ . '/env.php';
@@ -54,7 +63,7 @@ function currentUser(): ?array {
     if (!isLoggedIn()) return null;
     static $user = null;
     if ($user === null) {
-        $stmt = getDB()->prepare("SELECT * FROM users WHERE id = :id");
+        $stmt = getDB()->prepare("SELECT id, username, email, avatar, totp_enabled, google_id, steam_id, plan, is_admin, created_at FROM users WHERE id = :id");
         $stmt->execute([':id' => $_SESSION['user_id']]);
         $user = $stmt->fetch();
     }
@@ -75,6 +84,32 @@ function getUserLimits(): array {
  */
 function requireAuth(): void {
     if (!isLoggedIn()) {
+        header('Location: ' . APP_URL . '/views/auth/login.php');
+        exit;
+    }
+
+    // Session timeout: 2 hours of inactivity
+    $maxIdleTime = 7200;
+    if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) > $maxIdleTime) {
+        session_unset();
+        session_destroy();
+        header('Location: ' . APP_URL . '/views/auth/login.php?timeout=1');
+        exit;
+    }
+    $_SESSION['last_activity'] = time();
+
+    // Validate IP and User-Agent haven't changed (session hijack detection)
+    $currentIp = $_SERVER['REMOTE_ADDR'] ?? '';
+    $currentUa = $_SERVER['HTTP_USER_AGENT'] ?? '';
+    if (isset($_SESSION['ip']) && $_SESSION['ip'] !== $currentIp) {
+        session_unset();
+        session_destroy();
+        header('Location: ' . APP_URL . '/views/auth/login.php');
+        exit;
+    }
+    if (isset($_SESSION['ua']) && $_SESSION['ua'] !== $currentUa) {
+        session_unset();
+        session_destroy();
         header('Location: ' . APP_URL . '/views/auth/login.php');
         exit;
     }

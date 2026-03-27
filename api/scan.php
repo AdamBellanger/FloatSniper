@@ -55,21 +55,12 @@ $thresholdGood = $userInfo['deal_threshold_good'] ?? DEAL_THRESHOLD_GOOD;
 $thresholdGreat = $userInfo['deal_threshold_great'] ?? DEAL_THRESHOLD_GREAT;
 $thresholdInsane = $userInfo['deal_threshold_insane'] ?? DEAL_THRESHOLD_INSANE;
 
-// Rate limit check
+// Rate limit check — use dedicated rate_limits table (not bypassable)
 $limits = getUserLimits();
 $scanInterval = $limits['scan_interval'];
 
-$lastScan = $db->prepare("
-    SELECT MAX(tracked_at) as last_scan FROM price_history ph
-    INNER JOIN tracked_items ti ON ph.market_hash_name = ti.market_hash_name
-    WHERE ti.user_id = :uid
-");
-$lastScan->execute([':uid' => $userId]);
-$lastScanTime = $lastScan->fetchColumn();
-
-if ($lastScanTime && (time() - strtotime($lastScanTime)) < $scanInterval) {
-    $waitSeconds = $scanInterval - (time() - strtotime($lastScanTime));
-    echo json_encode(['status' => 'rate_limited', 'message' => "Prochain scan dans {$waitSeconds}s", 'wait' => $waitSeconds]);
+if (!checkRateLimit('scan_user_' . $userId, 1, $scanInterval)) {
+    echo json_encode(['status' => 'rate_limited', 'message' => "Prochain scan dans quelques secondes", 'wait' => $scanInterval]);
     exit;
 }
 

@@ -464,4 +464,24 @@ return [
     'portfolio_empty_title' => 'Aucune donnée d\'inventaire',
     'portfolio_empty_desc' => 'Cliquez sur "Synchroniser" pour récupérer votre inventaire Steam CS2 et calculer sa valeur.',
     'portfolio_privacy_note' => 'Assurez-vous que votre inventaire Steam est en Public dans vos paramètres de confidentialité Steam.',
+
+    // ===== Admin =====
+    'nav_admin' => 'Admin',
+    'admin_dashboard' => 'Admin Dashboard',
+    'admin_subtitle' => 'Statistiques de la plateforme et gestion des utilisateurs',
+    'admin_total_users' => 'Utilisateurs',
+    'admin_pro_users' => 'Utilisateurs Pro',
+    'admin_premium_users' => 'Utilisateurs Premium',
+    'admin_est_revenue' => 'Revenus mensuels est.',
+    'admin_active_deals' => 'Deals actifs (24h)',
+    'admin_scans_today' => 'Scans aujourd\'hui',
+    'admin_recent_users' => 'Utilisateurs récents',
+    'admin_change_plan' => 'Changer le plan',
+    'admin_plan_updated' => 'Plan utilisateur mis à jour.',
+    'admin_steam_linked' => 'Steam',
+
+    // ===== Export =====
+    'export_deals' => 'Exporter Deals CSV',
+    'export_portfolio' => 'Exporter Portfolio CSV',
+    'export_watchlist' => 'Exporter Watchlist CSV',
 ];

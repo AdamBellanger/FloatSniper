@@ -134,24 +134,30 @@ class SteamInventory
 
         $db = getDB();
         $prices = [];
-        $toFetch = [];
+        $toFetch = $itemNames;
 
-        // 1) Check scan_cache for recent prices (< 20 min)
-        foreach ($itemNames as $name) {
+        // 1) Batch check scan_cache for recent prices (< 20 min)
+        if (!empty($itemNames)) {
+            $placeholders = implode(',', array_fill(0, count($itemNames), '?'));
             $stmt = $db->prepare("
-                SELECT min_price FROM scan_cache
-                WHERE market_hash_name = :name AND source = 'csfloat'
+                SELECT market_hash_name, min_price FROM scan_cache
+                WHERE market_hash_name IN ($placeholders) AND source = 'csfloat'
                   AND cached_at > DATE_SUB(NOW(), INTERVAL 20 MINUTE)
-                ORDER BY cached_at DESC LIMIT 1
+                  AND min_price > 0
+                ORDER BY cached_at DESC
             ");
-            $stmt->execute([':name' => $name]);
-            $cached = $stmt->fetch();
+            $stmt->execute(array_values($itemNames));
+            $cached = $stmt->fetchAll();
 
-            if ($cached && $cached['min_price'] > 0) {
-                $prices[$name] = (float)$cached['min_price'];
-            } else {
-                $toFetch[] = $name;
+            $cachedNames = [];
+            foreach ($cached as $row) {
+                $name = $row['market_hash_name'];
+                if (!isset($cachedNames[$name])) {
+                    $prices[$name] = (float)$row['min_price'];
+                    $cachedNames[$name] = true;
+                }
             }
+            $toFetch = array_values(array_diff($itemNames, array_keys($cachedNames)));
         }
 
         // 2) Fetch missing prices from CSFloat (with rate limiting)

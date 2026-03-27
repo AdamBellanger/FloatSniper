@@ -9,6 +9,13 @@ require_once __DIR__ . '/../config/app.php';
 
 header('Content-Type: application/json');
 
+// Rate limit: 30 requests per 60 seconds per IP
+if (!checkRateLimit('search_skins', 30, 60)) {
+    http_response_code(429);
+    echo json_encode(['error' => 'Too many requests']);
+    exit;
+}
+
 $query = trim($_GET['q'] ?? '');
 if (strlen($query) < 2) {
     echo json_encode([]);

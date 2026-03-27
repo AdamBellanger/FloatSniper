@@ -14,7 +14,7 @@ $levelFilter = $_GET['level'] ?? '';
 $sort = $_GET['sort'] ?? 'newest';
 $typeFilter = $_GET['type'] ?? ''; // stattrak, souvenir, normal
 
-$sql = "SELECT * FROM deals WHERE 1=1";
+$sql = "SELECT id, listing_id, market_hash_name, price, avg_price, discount, deal_level, float_value, paint_seed, is_stattrak, is_souvenir, found_at FROM deals WHERE 1=1";
 $params = [];
 
 if ($levelFilter && in_array($levelFilter, ['good', 'great', 'insane'])) {

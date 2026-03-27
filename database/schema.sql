@@ -13,8 +13,12 @@ CREATE TABLE IF NOT EXISTS users (
     google_id VARCHAR(255) DEFAULT NULL,
     steam_id VARCHAR(20) DEFAULT NULL,
     plan ENUM('free', 'pro', 'premium') DEFAULT 'free',
+    is_admin TINYINT(1) DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_email (email),
+    INDEX idx_google_id (google_id),
+    INDEX idx_steam_id (steam_id)
 );
 
 -- Items suivis par les utilisateurs
@@ -56,7 +60,9 @@ CREATE TABLE IF NOT EXISTS deals (
     is_souvenir TINYINT(1) DEFAULT 0,
     found_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_level (deal_level),
-    INDEX idx_found (found_at)
+    INDEX idx_found (found_at),
+    INDEX idx_market_hash (market_hash_name),
+    INDEX idx_market_found (market_hash_name, found_at)
 );
 
 -- Alertes envoyées

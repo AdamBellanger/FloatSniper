@@ -98,7 +98,7 @@ class DealSniper {
      * Récupérer les derniers deals trouvés
      */
     public function getRecentDeals(int $limit = 20, ?string $level = null): array {
-        $sql = "SELECT * FROM deals WHERE 1=1";
+        $sql = "SELECT id, listing_id, market_hash_name, price, avg_price, discount, deal_level, float_value, paint_seed, is_stattrak, is_souvenir, found_at FROM deals WHERE 1=1";
         $params = [];
 
         if ($level) {

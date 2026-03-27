@@ -11,7 +11,12 @@
       "Bash(/c/xampp/php/php.exe c:/xampp/htdocs/FloatSniper/test_csfloat.php)",
       "Bash(/c/xampp/php/php.exe -r \"echo count\\(json_decode\\(file_get_contents\\(''''php://stdin''''\\),true\\)\\);\")",
       "Bash(curl -s http://localhost/FloatSniper/api/search_skins.php?q=ak-47)",
-      "Bash(/c/xampp/php/php.exe -r \"print_r\\(json_decode\\(file_get_contents\\(''''php://stdin''''\\),true\\)\\);\")"
+      "Bash(/c/xampp/php/php.exe -r \"print_r\\(json_decode\\(file_get_contents\\(''''php://stdin''''\\),true\\)\\);\")",
+      "Bash(grep -n \"foreach\" /c/xampp/htdocs/FloatSniper/api/*.php)",
+      "Bash(ls -1 /c/xampp/htdocs/FloatSniper/views/*.php)",
+      "Bash(grep -l \"class\\\\|function\" /c/xampp/htdocs/FloatSniper/api/*.php)",
+      "Bash(grep -h \"define\\\\|const\" /c/xampp/htdocs/FloatSniper/config/*.php)",
+      "Bash(grep -h \"pageTitle\\\\|''''nav_\\\\|__\\(''''.*''''\\)\" /c/xampp/htdocs/FloatSniper/views/*.php)"
     ],
     "additionalDirectories": [
       "C:\\xampp\\htdocs\\floatsniper-promo"

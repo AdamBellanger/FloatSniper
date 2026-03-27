@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 }
 
 // Charger les skins suivis
-$stmt = $db->prepare("SELECT * FROM tracked_items WHERE user_id = :uid ORDER BY created_at DESC");
+$stmt = $db->prepare("SELECT id, market_hash_name, target_price, alert_enabled, created_at FROM tracked_items WHERE user_id = :uid ORDER BY created_at DESC");
 $stmt->execute([':uid' => $userId]);
 $items = $stmt->fetchAll();
 $itemCount = count($items);

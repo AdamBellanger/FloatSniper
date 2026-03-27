@@ -14,16 +14,18 @@ header('Content-Type: application/json');
 $payload = file_get_contents('php://input');
 $sigHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
 
-// Vérifier la signature Stripe — REQUIRE webhook secret in production
+// REQUIRE webhook secret — reject all requests without it
 if (!STRIPE_WEBHOOK_SECRET) {
-    error_log("WARNING: STRIPE_WEBHOOK_SECRET is empty! Set it in .env for production.");
+    http_response_code(500);
+    error_log("CRITICAL: STRIPE_WEBHOOK_SECRET is not configured. Rejecting webhook.");
+    echo json_encode(['error' => 'Webhook not configured']);
+    exit;
 }
-if (STRIPE_WEBHOOK_SECRET) {
-    if (!StripeClient::verifyWebhookSignature($payload, $sigHeader, STRIPE_WEBHOOK_SECRET)) {
-        http_response_code(400);
-        echo json_encode(['error' => 'Invalid signature']);
-        exit;
-    }
+
+if (!StripeClient::verifyWebhookSignature($payload, $sigHeader, STRIPE_WEBHOOK_SECRET)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Invalid signature']);
+    exit;
 }
 
 $event = json_decode($payload, true);

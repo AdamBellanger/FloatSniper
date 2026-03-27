@@ -57,7 +57,7 @@ $stmt->execute([':uid' => $userId]);
 $topSkins = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Full history
-$stmt = $db->prepare("SELECT * FROM user_deal_history WHERE user_id = :uid ORDER BY bought_at DESC LIMIT 50");
+$stmt = $db->prepare("SELECT id, deal_id, market_hash_name, buy_price, market_avg_price, savings, source, bought_at FROM user_deal_history WHERE user_id = :uid ORDER BY bought_at DESC LIMIT 50");
 $stmt->execute([':uid' => $userId]);
 $history = $stmt->fetchAll();
 

@@ -42,7 +42,7 @@ $stmtTarget->execute([':uid' => $userId]);
 $targetAlerts = (int)$stmtTarget->fetchColumn();
 
 // Liste des alertes
-$sql = "SELECT * FROM alerts WHERE user_id = :uid";
+$sql = "SELECT id, deal_id, market_hash_name, alert_type, message, is_read, created_at FROM alerts WHERE user_id = :uid";
 $params = [':uid' => $userId];
 
 if ($filter === 'unread') {

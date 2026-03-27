@@ -31,7 +31,7 @@ $savingsQuery->execute([':uid' => $userId]);
 $totalSavings = (float)$savingsQuery->fetchColumn();
 
 // Derniers deals
-$latestDeals = $db->prepare("SELECT * FROM deals ORDER BY found_at DESC LIMIT 5");
+$latestDeals = $db->prepare("SELECT id, listing_id, market_hash_name, price, avg_price, discount, deal_level, float_value, found_at FROM deals ORDER BY found_at DESC LIMIT 5");
 $latestDeals->execute();
 $deals = $latestDeals->fetchAll();
 

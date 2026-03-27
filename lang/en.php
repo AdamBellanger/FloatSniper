@@ -464,4 +464,24 @@ return [
     'portfolio_empty_title' => 'No inventory data yet',
     'portfolio_empty_desc' => 'Click "Sync Inventory" to fetch your Steam CS2 inventory and calculate its value.',
     'portfolio_privacy_note' => 'Make sure your Steam inventory is set to Public in your Steam privacy settings.',
+
+    // ===== Admin =====
+    'nav_admin' => 'Admin',
+    'admin_dashboard' => 'Admin Dashboard',
+    'admin_subtitle' => 'Platform statistics and user management',
+    'admin_total_users' => 'Total Users',
+    'admin_pro_users' => 'Pro Users',
+    'admin_premium_users' => 'Premium Users',
+    'admin_est_revenue' => 'Est. Monthly Revenue',
+    'admin_active_deals' => 'Active Deals (24h)',
+    'admin_scans_today' => 'Scans Today',
+    'admin_recent_users' => 'Recent Users',
+    'admin_change_plan' => 'Change plan',
+    'admin_plan_updated' => 'User plan updated.',
+    'admin_steam_linked' => 'Steam',
+
+    // ===== Export =====
+    'export_deals' => 'Export Deals CSV',
+    'export_portfolio' => 'Export Portfolio CSV',
+    'export_watchlist' => 'Export Watchlist CSV',
 ];

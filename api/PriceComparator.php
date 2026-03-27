@@ -89,7 +89,7 @@ class PriceComparator {
 
         // CSFloat
         try {
-            $csfloatData = $this->csfloat->searchListings($marketHashName, limit: 10);
+            $csfloatData = $this->csfloat->searchListings($marketHashName, sort: 'lowest_price', limit: 50);
             if ($csfloatData && !empty($csfloatData['data'])) {
                 $prices = array_map(fn($l) => $l['price'] / 100, $csfloatData['data']);
                 $results['prices']['csfloat'] = [
