@@ -32,6 +32,7 @@ return [
     'total_sniped' => 'Total sniped deals',
     'latest_deals' => 'Latest Deals',
     'view_all' => 'View all',
+    'view_offer' => 'View offer',
     'no_deals_yet' => 'No deals yet',
     'no_deals_desc' => 'Add skins to your watchlist and the sniper will automatically detect the best offers.',
     'add_skin' => 'Add a skin',

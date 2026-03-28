@@ -87,10 +87,16 @@ class SkinImageHelper {
 
         // Fallback to Steam CDN — try all name variants from cache
         $base = self::baseName($marketHashName);
-        $variants = [$marketHashName, $base, $base . ' (Factory New)'];
+        $hasCondition = preg_match('/\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/', $marketHashName);
+        $variants = [$marketHashName, $base];
+        if ($hasCondition) {
+            $variants[] = $base . ' (Factory New)';
+        }
         if (!str_starts_with($base, '★')) {
             $variants[] = '★ ' . $base;
-            $variants[] = '★ ' . $base . ' (Factory New)';
+            if ($hasCondition) {
+                $variants[] = '★ ' . $base . ' (Factory New)';
+            }
         }
         foreach ($variants as $v) {
             $iconUrl = self::getIconUrl($v);
@@ -109,10 +115,18 @@ class SkinImageHelper {
      */
     public static function fetchIconFromSteam(string $marketHashName): ?string {
         $base = self::baseName($marketHashName);
-        $fnName = $base . ' (Factory New)';
-        $namesToTry = [$fnName, $marketHashName];
-        if (!str_starts_with($base, '★')) {
-            $namesToTry[] = '★ ' . $fnName;
+        $hasCondition = preg_match('/\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/', $marketHashName);
+
+        // For items without wear conditions (patches, stickers, cases, music kits, etc.)
+        // try exact name first — don't append Factory New
+        if (!$hasCondition) {
+            $namesToTry = [$marketHashName, $base];
+        } else {
+            $fnName = $base . ' (Factory New)';
+            $namesToTry = [$fnName, $marketHashName];
+            if (!str_starts_with($base, '★')) {
+                $namesToTry[] = '★ ' . $fnName;
+            }
         }
 
         foreach ($namesToTry as $name) {

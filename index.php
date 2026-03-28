@@ -195,14 +195,23 @@ require_once __DIR__ . '/includes/header.php';
                         <p class="text-xs text-gray-400 dark:text-gray-500"><?= date('d/m H:i', strtotime($deal['found_at'])) ?></p>
                         </div>
                     </div>
-                    <div class="text-right ml-4">
-                        <p class="text-sm font-semibold text-gray-900 dark:text-white"><?= formatSkinPrice($deal['price']) ?></p>
-                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold
-                            <?php if ($deal['deal_level'] === 'insane'): ?>bg-red-500/10 text-red-400
-                            <?php elseif ($deal['deal_level'] === 'great'): ?>bg-yellow-500/10 text-yellow-400
-                            <?php else: ?>bg-green-500/10 text-green-400<?php endif; ?>">
-                            -<?= number_format($deal['discount'], 1) ?>%
-                        </span>
+                    <div class="flex items-center gap-2 ml-4">
+                        <div class="text-right">
+                            <p class="text-sm font-semibold text-gray-900 dark:text-white"><?= formatSkinPrice($deal['price']) ?></p>
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold
+                                <?php if ($deal['deal_level'] === 'insane'): ?>bg-red-500/10 text-red-400
+                                <?php elseif ($deal['deal_level'] === 'great'): ?>bg-yellow-500/10 text-yellow-400
+                                <?php else: ?>bg-green-500/10 text-green-400<?php endif; ?>">
+                                -<?= number_format($deal['discount'], 1) ?>%
+                            </span>
+                        </div>
+                        <a href="https://csfloat.com/item/<?= htmlspecialchars($deal['listing_id']) ?>" target="_blank" rel="noopener noreferrer"
+                           class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-accent/10 hover:bg-accent/20 text-accent transition-colors"
+                           title="<?= __('view_offer') ?>">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                        </a>
                     </div>
                 </div>
                 <?php endforeach; ?>

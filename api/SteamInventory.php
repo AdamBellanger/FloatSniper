@@ -91,7 +91,7 @@ class SteamInventory
             $startAssetId = $data['last_assetid'];
 
             // Rate limit — don't hammer Steam
-            usleep(500000); // 500ms
+            usleep(200000); // 200ms
         }
 
         return $items;
@@ -142,7 +142,7 @@ class SteamInventory
             $stmt = $db->prepare("
                 SELECT market_hash_name, min_price FROM scan_cache
                 WHERE market_hash_name IN ($placeholders) AND source = 'csfloat'
-                  AND cached_at > DATE_SUB(NOW(), INTERVAL 20 MINUTE)
+                  AND cached_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)
                   AND min_price > 0
                 ORDER BY cached_at DESC
             ");
@@ -160,55 +160,78 @@ class SteamInventory
             $toFetch = array_values(array_diff($itemNames, array_keys($cachedNames)));
         }
 
-        // 2) Fetch missing prices from CSFloat (with rate limiting)
+        // 2) Fetch missing prices from CSFloat (parallel with curl_multi, batches of 5)
         $apiKey = CSFLOAT_API_KEY ?? '';
-        foreach ($toFetch as $i => $name) {
-            $url = CSFLOAT_API_BASE . '/listings?' . http_build_query([
-                'market_hash_name' => $name,
-                'sort_by' => 'lowest_price',
-                'limit' => 1,
-            ]);
+        $batchSize = 5;
+        $batches = array_chunk($toFetch, $batchSize);
 
-            $ch = curl_init();
-            curl_setopt_array($ch, [
-                CURLOPT_URL => $url,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT => 15,
-                CURLOPT_HTTPHEADER => [
-                    'Authorization: ' . $apiKey,
-                    'Content-Type: application/json',
-                ],
-            ]);
+        foreach ($batches as $batch) {
+            $mh = curl_multi_init();
+            $handles = [];
 
-            $response = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+            foreach ($batch as $name) {
+                $url = CSFLOAT_API_BASE . '/listings?' . http_build_query([
+                    'market_hash_name' => $name,
+                    'sort_by' => 'lowest_price',
+                    'limit' => 1,
+                ]);
 
-            if ($httpCode === 200 && $response) {
-                $data = json_decode($response, true);
-                $listings = $data['data'] ?? $data ?? [];
+                $ch = curl_init();
+                curl_setopt_array($ch, [
+                    CURLOPT_URL => $url,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_TIMEOUT => 15,
+                    CURLOPT_HTTPHEADER => [
+                        'Authorization: ' . $apiKey,
+                        'Content-Type: application/json',
+                    ],
+                ]);
 
-                if (!empty($listings) && is_array($listings)) {
-                    $listing = is_array($listings[0] ?? null) ? $listings[0] : $listings;
-                    // CSFloat prices are in cents
-                    $priceCents = $listing['price'] ?? null;
-                    if ($priceCents !== null) {
-                        $priceDollars = (float)$priceCents / 100;
-                        $prices[$name] = $priceDollars;
+                curl_multi_add_handle($mh, $ch);
+                $handles[$name] = $ch;
+            }
 
-                        // Cache it
-                        $stmt = $db->prepare("
-                            INSERT INTO scan_cache (market_hash_name, source, min_price, avg_price, total_listings, cached_at)
-                            VALUES (:name, 'csfloat', :min_price, :avg_price, 1, NOW())
-                        ");
-                        $stmt->execute([':name' => $name, ':min_price' => $priceDollars, ':avg_price' => $priceDollars]);
+            // Execute all requests in parallel
+            do {
+                $status = curl_multi_exec($mh, $active);
+                if ($active) {
+                    curl_multi_select($mh);
+                }
+            } while ($active && $status === CURLM_OK);
+
+            // Process results
+            foreach ($handles as $name => $ch) {
+                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                $response = curl_multi_getcontent($ch);
+                curl_multi_remove_handle($mh, $ch);
+                curl_close($ch);
+
+                if ($httpCode === 200 && $response) {
+                    $data = json_decode($response, true);
+                    $listings = $data['data'] ?? $data ?? [];
+
+                    if (!empty($listings) && is_array($listings)) {
+                        $listing = is_array($listings[0] ?? null) ? $listings[0] : $listings;
+                        $priceCents = $listing['price'] ?? null;
+                        if ($priceCents !== null) {
+                            $priceDollars = (float)$priceCents / 100;
+                            $prices[$name] = $priceDollars;
+
+                            $stmt = $db->prepare("
+                                INSERT INTO scan_cache (market_hash_name, source, min_price, avg_price, total_listings, cached_at)
+                                VALUES (:name, 'csfloat', :min_price, :avg_price, 1, NOW())
+                            ");
+                            $stmt->execute([':name' => $name, ':min_price' => $priceDollars, ':avg_price' => $priceDollars]);
+                        }
                     }
                 }
             }
 
-            // Rate limit: 200ms between requests
-            if ($i < count($toFetch) - 1) {
-                usleep(200000);
+            curl_multi_close($mh);
+
+            // Small pause between batches to respect rate limits
+            if (count($batches) > 1) {
+                usleep(200000); // 200ms between batches
             }
         }
 

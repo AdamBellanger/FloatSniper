@@ -32,6 +32,7 @@ return [
     'total_sniped' => 'Total des deals snipés',
     'latest_deals' => 'Derniers Deals',
     'view_all' => 'Voir tout',
+    'view_offer' => 'Voir l\'offre',
     'no_deals_yet' => 'Aucun deal pour le moment',
     'no_deals_desc' => 'Ajoutez des skins à votre watchlist et le sniper détectera automatiquement les meilleures offres.',
     'add_skin' => 'Ajouter un skin',
