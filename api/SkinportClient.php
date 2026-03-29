@@ -55,11 +55,24 @@ class SkinportClient {
         } else {
             $tmpFile = sys_get_temp_dir() . '/skinport_br_' . uniqid() . '.br';
             file_put_contents($tmpFile, $response);
-            $brotliCmd = 'brotli';
-            if (PHP_OS_FAMILY === 'Windows' && file_exists('C:\\Program Files\\Git\\mingw64\\bin\\brotli.exe')) {
-                $brotliCmd = '"C:\\Program Files\\Git\\mingw64\\bin\\brotli.exe"';
+            // Try known brotli binary locations
+            $candidates = [
+                'C:/xampp/php/brotli.exe',
+                'C:/Program Files/Git/mingw64/bin/brotli.exe',
+                '/mingw64/bin/brotli',
+                'brotli',
+            ];
+            $brotliCmd = null;
+            foreach ($candidates as $candidate) {
+                if (str_contains($candidate, '/') || str_contains($candidate, '\\')) {
+                    if (file_exists($candidate)) { $brotliCmd = '"' . $candidate . '"'; break; }
+                } else {
+                    $brotliCmd = $candidate;
+                    break;
+                }
             }
-            $decoded = shell_exec($brotliCmd . ' -d -c ' . escapeshellarg($tmpFile) . ' 2>' . (PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null'));
+            $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
+            $decoded = $brotliCmd ? shell_exec($brotliCmd . ' -d -c ' . escapeshellarg($tmpFile) . ' 2>' . $null) : false;
             @unlink($tmpFile);
         }
 
