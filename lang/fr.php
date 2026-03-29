@@ -135,7 +135,7 @@ return [
     'target_price_label' => 'Prix cible',
 
     // ===== Compare =====
-    'compare_subtitle' => 'Comparez les prix entre CSFloat, Skinport, DMarket, Waxpeer et Steam Market',
+    'compare_subtitle' => 'Comparez les prix entre CSFloat, Skinport, DMarket, Waxpeer, Steam Market, SkinBaron, BitSkins et Buff163',
     'compare' => 'Comparer',
     'best_price' => 'Meilleur prix',
     'min_price_label' => 'Prix minimum',
@@ -150,7 +150,7 @@ return [
     'no_results' => 'Aucun résultat',
     'check_name' => 'Vérifiez le nom exact du skin (Market Hash Name).',
     'compare_prices' => 'Comparez les prix entre marketplaces',
-    'compare_desc' => 'Entrez le nom d\'un skin pour voir les prix sur CSFloat, Skinport, DMarket, Waxpeer et Steam Market en un coup d\'oeil.',
+    'compare_desc' => 'Entrez le nom d\'un skin pour voir les prix sur 8 marketplaces en un coup d\'œil.',
 
     // ===== Settings =====
     'settings_subtitle' => 'Configuration de votre compte et des API',
@@ -274,7 +274,7 @@ return [
     'realtime_badge' => 'Surveillance en temps réel des marketplaces CS2',
     'hero_line1' => 'Ne ratez plus jamais',
     'hero_line2' => 'un bon deal CS2',
-    'hero_desc' => 'FloatSniper surveille CSFloat, Skinport, DMarket, Waxpeer et Steam Market 24/7 pour vous. Recevez des alertes instantanées quand un skin est listé sous le prix du marché.',
+    'hero_desc' => 'FloatSniper surveille 8 marketplaces (CSFloat, Skinport, DMarket, Waxpeer, Steam, SkinBaron, BitSkins, Buff163) 24/7 pour vous. Recevez des alertes instantanées quand un skin est listé sous le prix du marché.',
     'create_free' => 'Créer un compte gratuit',
     'see_features' => 'Voir les fonctionnalités',
     'marketplaces' => 'Marketplaces',
@@ -286,7 +286,7 @@ return [
     'feat_tracker' => 'Price Tracker',
     'feat_tracker_desc' => 'Suivez l\'évolution des prix de n\'importe quel skin avec des graphiques historiques détaillés.',
     'feat_compare' => 'Comparateur',
-    'feat_compare_desc' => 'Comparez les prix entre CSFloat, Skinport, DMarket, Waxpeer et Steam Market instantanément. Trouvez toujours le meilleur prix.',
+    'feat_compare_desc' => 'Comparez les prix entre 8 marketplaces instantanément. Trouvez toujours le meilleur prix.',
     'feat_alerts' => 'Alertes intelligentes',
     'feat_alerts_desc' => 'Notifications par email ou Discord quand un deal apparaît ou quand un skin atteint votre prix cible.',
     'feat_float' => 'Float Filter',

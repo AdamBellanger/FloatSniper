@@ -150,7 +150,11 @@ require_once __DIR__ . '/../includes/header.php';
             </li>
             <li class="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300">
                 <svg class="w-4 h-4 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                <span><strong><?= __('multi_marketplace') ?></strong> (CSFloat + Skinport + Steam)</span>
+                <span><strong><?= __('multi_marketplace') ?></strong> (CSFloat, Skinport, DMarket, Waxpeer, Steam)</span>
+            </li>
+            <li class="flex items-center gap-2.5 text-sm text-gray-400">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                <span class="line-through"><?= getLang() === 'fr' ? 'Marketplaces exclusives (SkinBaron, BitSkins, Buff163)' : 'Exclusive marketplaces (SkinBaron, BitSkins, Buff163)' ?></span>
             </li>
             <li class="flex items-center gap-2.5 text-sm text-gray-400">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -204,7 +208,11 @@ require_once __DIR__ . '/../includes/header.php';
             </li>
             <li class="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300">
                 <svg class="w-4 h-4 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                <span><?= __('multi_marketplace') ?></span>
+                <span><?= __('multi_marketplace') ?> (CSFloat, Skinport, DMarket, Waxpeer, Steam)</span>
+            </li>
+            <li class="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300">
+                <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <span><strong><?= getLang() === 'fr' ? 'Marketplaces exclusives' : 'Exclusive marketplaces' ?></strong> (SkinBaron, BitSkins, Buff163)</span>
             </li>
             <li class="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300">
                 <svg class="w-4 h-4 text-warning flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>

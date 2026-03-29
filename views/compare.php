@@ -6,10 +6,25 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
 
 $comparison = null;
 $search = trim($_GET['search'] ?? '');
+$limits = getUserLimits();
+$userPlan = currentUser()['plan'] ?? 'free';
+
+// Marketplaces disponibles selon le plan
+$premiumMarkets = ['skinbaron', 'bitskins', 'buff'];
+$availableMarkets = array_keys(PriceComparator::getMarketplaceConfig());
+if (!($limits['premium_marketplaces'] ?? false)) {
+    $availableMarkets = array_diff($availableMarkets, $premiumMarkets);
+}
 
 if ($search !== '') {
     $comparator = new PriceComparator();
     $comparison = $comparator->compare($search);
+    // Filtrer les résultats selon le plan
+    if ($comparison && !($limits['premium_marketplaces'] ?? false)) {
+        foreach ($premiumMarkets as $m) {
+            unset($comparison['prices'][$m]);
+        }
+    }
 }
 
 $pageTitle = __('nav_compare');
@@ -37,9 +52,22 @@ require_once __DIR__ . '/../includes/header.php';
 
 <!-- Résultat de comparaison -->
 <?php $sourceConfig = PriceComparator::getMarketplaceConfig(); ?>
+
+<?php if (!($limits['premium_marketplaces'] ?? false)): ?>
+<div data-animate class="bg-amber-500/5 border border-amber-500/20 rounded-xl px-5 py-3 mb-5 flex items-center gap-3">
+    <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9l4-5h10l4 5-9 13L3 9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9h18M8 4l-1 5 5 13M16 4l1 5-5 13"/></svg>
+    <p class="text-xs text-amber-400">
+        <?= getLang() === 'fr'
+            ? 'SkinBaron, BitSkins et Buff163 sont réservés aux abonnés <strong>Premium</strong>.'
+            : 'SkinBaron, BitSkins and Buff163 are available for <strong>Premium</strong> subscribers only.' ?>
+        <a href="/FloatSniper/views/plans.php" class="underline ml-1"><?= getLang() === 'fr' ? 'Voir les plans' : 'View plans' ?></a>
+    </p>
+</div>
+<?php endif; ?>
+
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
     <?php
-    foreach (array_keys($sourceConfig) as $source):
+    foreach ($availableMarkets as $source):
         $data = $comparison['prices'][$source] ?? null;
         $config = $sourceConfig[$source];
         $isBest = ($comparison['best_source'] === $source);

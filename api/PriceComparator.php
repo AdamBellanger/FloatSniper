@@ -7,6 +7,7 @@ require_once __DIR__ . '/SkinBaronClient.php';
 require_once __DIR__ . '/DMarketClient.php';
 require_once __DIR__ . '/BitSkinsClient.php';
 require_once __DIR__ . '/WaxpeerClient.php';
+require_once __DIR__ . '/BuffMarketClient.php';
 require_once __DIR__ . '/../config/database.php';
 
 class PriceComparator {
@@ -17,6 +18,7 @@ class PriceComparator {
     private DMarketClient $dmarket;
     private BitSkinsClient $bitskins;
     private WaxpeerClient $waxpeer;
+    private BuffMarketClient $buff;
     private PDO $db;
 
     public function __construct() {
@@ -28,6 +30,7 @@ class PriceComparator {
         $this->dmarket = new DMarketClient();
         $this->bitskins = new BitSkinsClient();
         $this->waxpeer = new WaxpeerClient();
+        $this->buff = new BuffMarketClient();
     }
 
     /**
@@ -69,6 +72,27 @@ class PriceComparator {
                 'fee' => '15%',
                 'fee_pct' => 15.0,
                 'url' => fn($name) => 'https://steamcommunity.com/market/listings/730/' . rawurlencode($name),
+            ],
+            'skinbaron' => [
+                'name' => 'SkinBaron',
+                'color' => 'emerald-400',
+                'fee' => '5%',
+                'fee_pct' => 5.0,
+                'url' => fn($name) => 'https://skinbaron.de/en/csgo?str=' . urlencode($name),
+            ],
+            'bitskins' => [
+                'name' => 'BitSkins',
+                'color' => 'violet-400',
+                'fee' => '5%',
+                'fee_pct' => 5.0,
+                'url' => fn($name) => 'https://bitskins.com/market/cs2?search=' . urlencode($name),
+            ],
+            'buff' => [
+                'name' => 'Buff163',
+                'color' => 'yellow-400',
+                'fee' => '2.5%',
+                'fee_pct' => 2.5,
+                'url' => fn($name) => 'https://buff.163.com/market/csgo#tab=selling&search=' . urlencode($name),
             ],
         ];
     }
@@ -116,8 +140,19 @@ class PriceComparator {
             }
         } catch (Exception $e) {}
 
-        // SkinBaron — disabled: requires API key (paid)
-        // Will be re-enabled when API key is configured
+        // SkinBaron (Premium)
+        try {
+            $skinbaronData = $this->skinbaron->getItemPrice($marketHashName);
+            if ($skinbaronData && $skinbaronData['min_price'] !== null) {
+                $results['prices']['skinbaron'] = [
+                    'min_price' => $skinbaronData['min_price'],
+                    'avg_price' => $skinbaronData['avg_price'] ?? $skinbaronData['min_price'],
+                    'listings' => $skinbaronData['quantity'],
+                    'fee' => $config['skinbaron']['fee_pct'],
+                    'url' => ($config['skinbaron']['url'])($marketHashName),
+                ];
+            }
+        } catch (Exception $e) {}
 
         // DMarket
         try {
@@ -133,8 +168,19 @@ class PriceComparator {
             }
         } catch (Exception $e) {}
 
-        // BitSkins — disabled: public API doesn't support exact name search
-        // Will be re-enabled when proper API access is available
+        // BitSkins (Premium)
+        try {
+            $bitskinsData = $this->bitskins->getItemPrice($marketHashName);
+            if ($bitskinsData && $bitskinsData['min_price'] !== null) {
+                $results['prices']['bitskins'] = [
+                    'min_price' => $bitskinsData['min_price'],
+                    'avg_price' => $bitskinsData['avg_price'],
+                    'listings' => $bitskinsData['quantity'],
+                    'fee' => $config['bitskins']['fee_pct'],
+                    'url' => ($config['bitskins']['url'])($marketHashName),
+                ];
+            }
+        } catch (Exception $e) {}
 
         // Waxpeer
         try {
@@ -160,6 +206,20 @@ class PriceComparator {
                     'listings' => $steamData['volume'],
                     'fee' => $config['steam']['fee_pct'],
                     'url' => ($config['steam']['url'])($marketHashName),
+                ];
+            }
+        } catch (Exception $e) {}
+
+        // Buff163 (Premium)
+        try {
+            $buffData = $this->buff->getItemPrice($marketHashName);
+            if ($buffData && $buffData['min_price'] !== null) {
+                $results['prices']['buff'] = [
+                    'min_price' => $buffData['min_price'],
+                    'avg_price' => $buffData['avg_price'],
+                    'listings' => $buffData['quantity'],
+                    'fee' => $config['buff']['fee_pct'],
+                    'url' => ($config['buff']['url'])($marketHashName),
                 ];
             }
         } catch (Exception $e) {}

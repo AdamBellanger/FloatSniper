@@ -27,6 +27,7 @@ define('PLAN_LIMITS', [
         'scan_interval' => 300,      // 5 min
         'float_filter' => false,
         'multi_marketplace' => false,
+        'premium_marketplaces' => false,
         'alert_discord' => false,
     ],
     'pro' => [
@@ -34,6 +35,7 @@ define('PLAN_LIMITS', [
         'scan_interval' => 60,       // 1 min
         'float_filter' => true,
         'multi_marketplace' => true,
+        'premium_marketplaces' => false,
         'alert_discord' => false,
     ],
     'premium' => [
@@ -41,6 +43,7 @@ define('PLAN_LIMITS', [
         'scan_interval' => 15,       // 15 sec
         'float_filter' => true,
         'multi_marketplace' => true,
+        'premium_marketplaces' => true, // SkinBaron, BitSkins, Buff163
         'alert_discord' => true,
     ],
 ]);
