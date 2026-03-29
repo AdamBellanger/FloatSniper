@@ -107,10 +107,14 @@ require_once __DIR__ . '/../includes/header.php';
                 </a>
             </div>
         <?php else: ?>
-            <div class="py-8 text-center">
-                <?php if ($source === 'skinbaron'): ?>
-                    <p class="text-xs text-gray-400 dark:text-gray-500"><?= getLang() === 'fr' ? 'API temporairement indisponible' : 'API temporarily unavailable' ?></p>
-                    <a href="<?= ($config['url'])($search) ?>" target="_blank" class="text-[10px] text-emerald-400 hover:underline mt-1 inline-block"><?= getLang() === 'fr' ? 'Voir sur SkinBaron' : 'View on SkinBaron' ?></a>
+            <div class="py-8 text-center space-y-2">
+                <?php if (in_array($source, ['skinbaron', 'bitskins', 'buff'])): ?>
+                    <p class="text-xs text-gray-400 dark:text-gray-500"><?= getLang() === 'fr' ? 'Clé API requise' : 'API key required' ?></p>
+                    <?php if ($search !== ''): ?>
+                    <a href="<?= ($config['url'])($search) ?>" target="_blank" class="text-[10px] text-<?= $config['color'] ?> hover:underline inline-block">
+                        <?= getLang() === 'fr' ? 'Voir sur ' : 'View on ' ?><?= $config['name'] ?> →
+                    </a>
+                    <?php endif; ?>
                 <?php else: ?>
                     <p class="text-xs text-gray-400 dark:text-gray-500"><?= __('no_data_available') ?></p>
                 <?php endif; ?>

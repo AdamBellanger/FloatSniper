@@ -31,49 +31,10 @@ class BuffMarketClient {
     }
 
     /**
-     * Search for an item on Buff163 (CN marketplace, prices in CNY — converted to USD)
-     * Uses public search endpoint (no authentication required)
+     * Buff Market requires authentication — API not publicly accessible.
+     * Returns null until API access is configured.
      */
     public function getItemPrice(string $marketHashName): ?array {
-        $data = $this->get($this->baseUrl, [
-            'game' => 'csgo',
-            'search' => $marketHashName,
-            'page_num' => 1,
-            'page_size' => 10,
-            'sort_by' => 'price.asc',
-        ]);
-
-        if (!$data || empty($data['data']['items'])) return null;
-
-        // CNY to USD approximate rate (Buff prices are in CNY)
-        $cnyToUsd = 0.138;
-
-        $prices = [];
-        foreach ($data['data']['items'] as $item) {
-            $name = $item['market_hash_name'] ?? $item['name'] ?? '';
-            if (strcasecmp($name, $marketHashName) !== 0) continue;
-
-            $minPrice = isset($item['sell_min_price']) ? round((float)$item['sell_min_price'] * $cnyToUsd, 2) : null;
-            $avgPrice = isset($item['sell_reference_price']) ? round((float)$item['sell_reference_price'] * $cnyToUsd, 2) : $minPrice;
-            $quantity = (int)($item['sell_num'] ?? 0);
-
-            if ($minPrice !== null) {
-                $prices[] = [
-                    'min_price' => $minPrice,
-                    'avg_price' => $avgPrice,
-                    'quantity' => $quantity,
-                ];
-            }
-        }
-
-        if (empty($prices)) return null;
-
-        return [
-            'market_hash_name' => $marketHashName,
-            'min_price' => $prices[0]['min_price'],
-            'avg_price' => $prices[0]['avg_price'],
-            'quantity' => $prices[0]['quantity'],
-            'source' => 'buff',
-        ];
+        return null;
     }
 }
