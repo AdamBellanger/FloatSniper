@@ -135,7 +135,7 @@ return [
     'target_price_label' => 'Target price',
 
     // ===== Compare =====
-    'compare_subtitle' => 'Compare prices across CSFloat, Skinport, DMarket, Waxpeer, Steam Market, SkinBaron, BitSkins and Buff163',
+    'compare_subtitle' => 'Compare prices across CSFloat, Skinport, DMarket, Waxpeer, Steam Market, SkinBaron, BitSkins and Buff Market',
     'compare' => 'Compare',
     'best_price' => 'Best price',
     'min_price_label' => 'Min price',
@@ -274,7 +274,7 @@ return [
     'realtime_badge' => 'Real-time CS2 marketplace monitoring',
     'hero_line1' => 'Never miss',
     'hero_line2' => 'a great CS2 deal',
-    'hero_desc' => 'FloatSniper monitors 8 marketplaces (CSFloat, Skinport, DMarket, Waxpeer, Steam, SkinBaron, BitSkins, Buff163) 24/7 for you. Get instant alerts when a skin is listed below market price.',
+    'hero_desc' => 'FloatSniper monitors 8 marketplaces (CSFloat, Skinport, DMarket, Waxpeer, Steam, SkinBaron, BitSkins, Buff Market) 24/7 for you. Get instant alerts when a skin is listed below market price.',
     'create_free' => 'Create a free account',
     'see_features' => 'See features',
     'marketplaces' => 'Marketplaces',

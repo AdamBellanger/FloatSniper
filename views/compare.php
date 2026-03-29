@@ -58,8 +58,8 @@ require_once __DIR__ . '/../includes/header.php';
     <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9l4-5h10l4 5-9 13L3 9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9h18M8 4l-1 5 5 13M16 4l1 5-5 13"/></svg>
     <p class="text-xs text-amber-400">
         <?= getLang() === 'fr'
-            ? 'SkinBaron, BitSkins et Buff163 sont réservés aux abonnés <strong>Premium</strong>.'
-            : 'SkinBaron, BitSkins and Buff163 are available for <strong>Premium</strong> subscribers only.' ?>
+            ? 'SkinBaron, BitSkins et Buff Market sont réservés aux abonnés <strong>Premium</strong>.'
+            : 'SkinBaron, BitSkins and Buff Market are available for <strong>Premium</strong> subscribers only.' ?>
         <a href="/FloatSniper/views/plans.php" class="underline ml-1"><?= getLang() === 'fr' ? 'Voir les plans' : 'View plans' ?></a>
     </p>
 </div>
@@ -108,7 +108,12 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
         <?php else: ?>
             <div class="py-8 text-center">
-                <p class="text-xs text-gray-400 dark:text-gray-500"><?= __('no_data_available') ?></p>
+                <?php if ($source === 'skinbaron'): ?>
+                    <p class="text-xs text-gray-400 dark:text-gray-500"><?= getLang() === 'fr' ? 'API temporairement indisponible' : 'API temporarily unavailable' ?></p>
+                    <a href="<?= ($config['url'])($search) ?>" target="_blank" class="text-[10px] text-emerald-400 hover:underline mt-1 inline-block"><?= getLang() === 'fr' ? 'Voir sur SkinBaron' : 'View on SkinBaron' ?></a>
+                <?php else: ?>
+                    <p class="text-xs text-gray-400 dark:text-gray-500"><?= __('no_data_available') ?></p>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
     </div>

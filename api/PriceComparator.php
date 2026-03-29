@@ -88,7 +88,7 @@ class PriceComparator {
                 'url' => fn($name) => 'https://bitskins.com/market/cs2?search=' . urlencode($name),
             ],
             'buff' => [
-                'name' => 'Buff163',
+                'name' => 'Buff Market',
                 'color' => 'yellow-400',
                 'fee' => '2.5%',
                 'fee_pct' => 2.5,

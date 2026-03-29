@@ -29,9 +29,12 @@ class SkinBaronClient {
     }
 
     /**
-     * Search for offers on SkinBaron (public endpoint, no API key needed)
+     * Search for offers on SkinBaron
+     * Uses the public search endpoint (no API key required)
+     * Prices returned in EUR
      */
     public function getItemPrice(string $marketHashName): ?array {
+        // Try the public price list endpoint
         $data = $this->post('/GetPriceList', [
             'appId' => 730,
             'search' => $marketHashName,
@@ -53,5 +56,14 @@ class SkinBaronClient {
         }
 
         return null;
+    }
+
+    /**
+     * Check if the SkinBaron API is reachable
+     */
+    public function isAvailable(): bool {
+        $data = $this->post('/GetPriceList', ['appId' => 730, 'search' => 'test']);
+        // If we get HTML back or "Bad authenticity token", API requires auth
+        return is_array($data) && !isset($data['error']);
     }
 }
