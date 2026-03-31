@@ -109,6 +109,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="bg-light-900 dark:bg-dark-900 min-h-screen flex items-center justify-center p-4 overflow-hidden">
 
+    <!-- Barre de progression globale (top) -->
+    <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-light-500/20 dark:bg-dark-500/30">
+        <div id="reg-progress-bar" class="h-full bg-accent transition-all duration-500 ease-out rounded-r-full" style="width:0%"></div>
+    </div>
+
     <!-- Animated waves -->
     <div class="auth-waves">
         <svg viewBox="0 0 800 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -176,25 +181,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?= csrfField() ?>
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('username') ?></label>
-                    <input type="text" name="username" value="<?= htmlspecialchars($username ?? '') ?>" required
+                    <input type="text" id="reg-username" name="username" value="<?= htmlspecialchars($username ?? '') ?>" required
                            class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10"
                            placeholder="<?= __('username_placeholder') ?>">
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('email') ?></label>
-                    <input type="email" name="email" value="<?= htmlspecialchars($email ?? '') ?>" required
+                    <input type="email" id="reg-email" name="email" value="<?= htmlspecialchars($email ?? '') ?>" required
                            class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10"
                            placeholder="<?= __('email_placeholder') ?>">
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('password') ?></label>
-                    <input type="password" name="password" required minlength="8"
+                    <input type="password" id="reg-password" name="password" required minlength="8"
                            class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10"
                            placeholder="<?= __('password_placeholder') ?>">
+                    <!-- Indicateur force mot de passe -->
+                    <div class="mt-2 flex gap-1.5">
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="upper"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="lower"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="number"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="special"></div>
+                    </div>
+                    <div class="flex gap-1.5 mt-1">
+                        <span class="pwd-label flex-1 text-center text-[9px] text-gray-400/60 dark:text-gray-600 transition-colors duration-300" data-rule="upper"><?= getLang() === 'fr' ? 'Maj' : 'Upper' ?></span>
+                        <span class="pwd-label flex-1 text-center text-[9px] text-gray-400/60 dark:text-gray-600 transition-colors duration-300" data-rule="lower"><?= getLang() === 'fr' ? 'Min' : 'Lower' ?></span>
+                        <span class="pwd-label flex-1 text-center text-[9px] text-gray-400/60 dark:text-gray-600 transition-colors duration-300" data-rule="number"><?= getLang() === 'fr' ? 'Chiffre' : 'Number' ?></span>
+                        <span class="pwd-label flex-1 text-center text-[9px] text-gray-400/60 dark:text-gray-600 transition-colors duration-300" data-rule="special"><?= getLang() === 'fr' ? 'Spécial' : 'Special' ?></span>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('confirm_password') ?></label>
-                    <input type="password" name="confirm_password" required
+                    <input type="password" id="reg-confirm" name="confirm_password" required
                            class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10"
                            placeholder="<?= __('confirm_placeholder') ?>">
                 </div>
@@ -260,5 +278,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="text-center text-[10px] text-gray-400/50 mt-6">&copy; <?= date('Y') ?> FloatSniper</p>
     </div>
 
+<script>
+(function() {
+    const progressBar = document.getElementById('reg-progress-bar');
+    const username    = document.getElementById('reg-username');
+    const email       = document.getElementById('reg-email');
+    const password    = document.getElementById('reg-password');
+    const confirm     = document.getElementById('reg-confirm');
+
+    // ── Barre de progression globale ──
+    function updateProgress() {
+        let steps = 0;
+        if (username.value.trim().length >= 3) steps++;
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) steps++;
+        if (password.value.length >= 8) steps++;
+        if (confirm.value.length > 0 && confirm.value === password.value) steps++;
+        progressBar.style.width = (steps * 25) + '%';
+
+        // Couleur selon avancement
+        const colors = ['#f43f5e', '#f59e0b', '#6c5ce7', '#00cec9'];
+        progressBar.style.background = steps > 0 ? colors[steps - 1] : '#6c5ce7';
+    }
+
+    [username, email, password, confirm].forEach(el => el.addEventListener('input', updateProgress));
+
+    // ── Indicateur force mot de passe ──
+    const rules = {
+        upper:   /[A-Z]/,
+        lower:   /[a-z]/,
+        number:  /[0-9]/,
+        special: /[^A-Za-z0-9]/,
+    };
+    const okColor   = '#00cec9';
+    const failColor = '';
+
+    password.addEventListener('input', function() {
+        const val = this.value;
+        document.querySelectorAll('.pwd-bar').forEach(bar => {
+            const rule = bar.dataset.rule;
+            const ok = rules[rule].test(val);
+            bar.style.background = ok ? okColor : '';
+            bar.classList.toggle('bg-light-500/30', !ok);
+            bar.classList.toggle('dark:bg-dark-500/40', !ok);
+        });
+        document.querySelectorAll('.pwd-label').forEach(label => {
+            const rule = label.dataset.rule;
+            const ok = rules[rule].test(val);
+            label.style.color = ok ? okColor : '';
+            label.classList.toggle('text-gray-400/60', !ok);
+        });
+    });
+})();
+</script>
 </body>
 </html>
