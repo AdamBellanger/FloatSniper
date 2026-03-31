@@ -222,7 +222,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('password') ?></label>
                     <input type="password" id="reg-password" name="password" required minlength="8"
-                           class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10 pwd-input-connected"
+                           class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 rounded-t-xl rounded-b-none border-b-0 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10"
                            placeholder="<?= __('password_placeholder') ?>">
                     <!-- Indicateur force mot de passe -->
                     <div class="mt-2 flex gap-1.5 px-0.5">
@@ -257,12 +257,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                         </div>
                     </div>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('confirm_password') ?></label>
-                    <input type="password" id="reg-confirm" name="confirm_password" required
-                           class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10"
-                           placeholder="<?= __('confirm_placeholder') ?>">
+                    <div class="relative">
+                        <div class="absolute inset-x-0 top-0 h-px bg-light-500/20 dark:bg-dark-500/30"></div>
+                        <input type="password" id="reg-confirm" name="confirm_password" required
+                               class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 border-t-0 rounded-t-none rounded-b-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10"
+                               placeholder="<?= __('confirm_placeholder') ?>">
+                    </div>
                 </div>
                 <button type="submit"
                         class="auth-btn w-full py-2.5 bg-accent hover:bg-accent-dark text-white text-sm font-semibold rounded-xl transition-colors mt-1">
