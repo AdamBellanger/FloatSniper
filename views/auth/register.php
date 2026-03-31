@@ -105,6 +105,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .auth-btn:hover::before { animation: btnShine 0.6s ease-in-out; }
         @keyframes btnShine { 0% { left: -150%; } 100% { left: 150%; } }
+
+        /* Tooltip règles mdp */
+        .pwd-tooltip {
+            opacity: 0;
+            transform: translateY(4px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .pwd-tooltip.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .pwd-rule-item { transition: color 0.25s ease; }
+        .pwd-rule-icon { transition: all 0.25s ease; }
+        .pwd-rule-item.ok .pwd-rule-icon {
+            color: #6c5ce7;
+        }
+        .pwd-rule-item.ok .pwd-rule-text {
+            color: #a29bfe;
+        }
+
+        /* Barres palette site */
+        .pwd-bar { transition: background 0.3s ease; }
     </style>
 </head>
 <body class="bg-light-900 dark:bg-dark-900 min-h-screen flex items-center justify-center p-4 overflow-hidden">
@@ -198,12 +221,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                            placeholder="<?= __('password_placeholder') ?>">
                     <!-- Indicateur force mot de passe -->
                     <div class="mt-2 flex gap-1.5">
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300"></div>
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300"></div>
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300"></div>
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40"></div>
                     </div>
-                    <p class="text-[10px] text-gray-400/60 dark:text-gray-600 mt-1.5"><?= getLang() === 'fr' ? 'Min. 8 caractères · Maj · Min · Chiffre · Caractère spécial' : 'Min. 8 chars · Uppercase · Lowercase · Number · Special char' ?></p>
+                    <!-- Tooltip règles (apparaît au focus) -->
+                    <div id="pwd-tooltip" class="pwd-tooltip mt-2 bg-dark-600/95 dark:bg-dark-500/95 border border-accent/20 rounded-xl px-3.5 py-2.5 backdrop-blur-sm">
+                        <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2"><?= getLang() === 'fr' ? 'Votre mot de passe doit contenir' : 'Your password must include' ?></p>
+                        <div class="space-y-1.5">
+                            <div class="pwd-rule-item flex items-center gap-2" data-rule="length">
+                                <svg class="pwd-rule-icon w-3.5 h-3.5 text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span class="pwd-rule-text text-[11px] text-gray-500"><?= getLang() === 'fr' ? '8 caractères minimum' : '8 characters minimum' ?></span>
+                            </div>
+                            <div class="pwd-rule-item flex items-center gap-2" data-rule="upper">
+                                <svg class="pwd-rule-icon w-3.5 h-3.5 text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span class="pwd-rule-text text-[11px] text-gray-500"><?= getLang() === 'fr' ? 'Une lettre majuscule' : 'One uppercase letter' ?></span>
+                            </div>
+                            <div class="pwd-rule-item flex items-center gap-2" data-rule="lower">
+                                <svg class="pwd-rule-icon w-3.5 h-3.5 text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span class="pwd-rule-text text-[11px] text-gray-500"><?= getLang() === 'fr' ? 'Une lettre minuscule' : 'One lowercase letter' ?></span>
+                            </div>
+                            <div class="pwd-rule-item flex items-center gap-2" data-rule="number">
+                                <svg class="pwd-rule-icon w-3.5 h-3.5 text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span class="pwd-rule-text text-[11px] text-gray-500"><?= getLang() === 'fr' ? 'Un chiffre' : 'One number' ?></span>
+                            </div>
+                            <div class="pwd-rule-item flex items-center gap-2" data-rule="special">
+                                <svg class="pwd-rule-icon w-3.5 h-3.5 text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span class="pwd-rule-text text-[11px] text-gray-500"><?= getLang() === 'fr' ? 'Un caractère spécial (!@#$...)' : 'One special character (!@#$...)' ?></span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('confirm_password') ?></label>
@@ -290,26 +338,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (confirm.value.length > 0 && confirm.value === password.value) steps++;
         progressBar.style.width = (steps * 25) + '%';
 
-        // Couleur selon avancement
-        const colors = ['#f43f5e', '#f59e0b', '#6c5ce7', '#00cec9'];
-        progressBar.style.background = steps > 0 ? colors[steps - 1] : '#6c5ce7';
+        // Palette site : violet clair → violet → violet foncé → cyan accent
+        const gradients = [
+            'linear-gradient(90deg, #a29bfe, #6c5ce7)',
+            'linear-gradient(90deg, #a29bfe, #6c5ce7, #5a4bd1)',
+            'linear-gradient(90deg, #6c5ce7, #5a4bd1)',
+            'linear-gradient(90deg, #6c5ce7, #00cec9)',
+        ];
+        progressBar.style.background = steps > 0 ? gradients[steps - 1] : '';
     }
 
     [username, email, password, confirm].forEach(el => el.addEventListener('input', updateProgress));
 
     // ── Indicateur force mot de passe ──
-    // Les barres s'allument dans l'ordre selon le NOMBRE de règles satisfaites
-    const pwdRules  = [/[A-Z]/, /[a-z]/, /[0-9]/, /[^A-Za-z0-9]/];
+    const tooltip   = document.getElementById('pwd-tooltip');
     const bars      = document.querySelectorAll('.pwd-bar');
-    const barColors = ['#f43f5e', '#f59e0b', '#6c5ce7', '#00cec9'];
+    // Palette site : gris → violet clair → violet → cyan accent
+    const barColors = ['#a29bfe55,#a29bfe', '#a29bfe,#6c5ce7', '#6c5ce7,#5a4bd1', '#6c5ce7,#00cec9'];
+    const pwdRules  = {
+        length:  v => v.length >= 8,
+        upper:   v => /[A-Z]/.test(v),
+        lower:   v => /[a-z]/.test(v),
+        number:  v => /[0-9]/.test(v),
+        special: v => /[^A-Za-z0-9]/.test(v),
+    };
+    // Les 4 barres correspondent aux 4 règles hors longueur
+    const barRules = ['upper', 'lower', 'number', 'special'];
+
+    password.addEventListener('focus', () => tooltip.classList.add('visible'));
+    password.addEventListener('blur',  () => { if (password.value === '') tooltip.classList.remove('visible'); });
 
     password.addEventListener('input', function() {
-        const count = pwdRules.filter(r => r.test(this.value)).length;
+        const val   = this.value;
+        const count = barRules.filter(k => pwdRules[k](val)).length;
+
+        // Barres : s'allument dans l'ordre selon le nombre de règles OK
         bars.forEach((bar, i) => {
             const on = i < count;
-            bar.style.background = on ? barColors[count - 1] : '';
-            bar.classList.toggle('bg-light-500/30', !on);
-            bar.classList.toggle('dark:bg-dark-500/40', !on);
+            if (on) {
+                const [from, to] = barColors[count - 1].split(',');
+                bar.style.background = `linear-gradient(90deg, ${from}, ${to})`;
+                bar.classList.remove('bg-light-500/30', 'dark:bg-dark-500/40');
+            } else {
+                bar.style.background = '';
+                bar.classList.add('bg-light-500/30', 'dark:bg-dark-500/40');
+            }
+        });
+
+        // Tooltip : coche chaque règle individuellement
+        document.querySelectorAll('.pwd-rule-item').forEach(item => {
+            const key = item.dataset.rule;
+            const ok  = pwdRules[key](val);
+            item.classList.toggle('ok', ok);
         });
     });
 })();
