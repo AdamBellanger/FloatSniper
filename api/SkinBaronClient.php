@@ -2,6 +2,12 @@
 
 class SkinBaronClient {
     private string $baseUrl = 'https://api.skinbaron.de';
+    private ?string $apiKey;
+
+    public function __construct() {
+        $key = function_exists('env') ? env('SKINBARON_API_KEY') : ($_ENV['SKINBARON_API_KEY'] ?? getenv('SKINBARON_API_KEY') ?: '');
+        $this->apiKey = $key !== '' ? $key : null;
+    }
 
     private function post(string $endpoint, array $body = []): ?array {
         $url = $this->baseUrl . $endpoint;
@@ -34,9 +40,11 @@ class SkinBaronClient {
      * Prices returned in EUR
      */
     public function getItemPrice(string $marketHashName): ?array {
-        // Try the public price list endpoint
+        if (!$this->apiKey) return null;
+
         $data = $this->post('/GetPriceList', [
-            'appId' => 730,
+            'appId'  => 730,
+            'apikey' => $this->apiKey,
             'search' => $marketHashName,
         ]);
 
@@ -62,8 +70,8 @@ class SkinBaronClient {
      * Check if the SkinBaron API is reachable
      */
     public function isAvailable(): bool {
-        $data = $this->post('/GetPriceList', ['appId' => 730, 'search' => 'test']);
-        // If we get HTML back or "Bad authenticity token", API requires auth
+        if (!$this->apiKey) return false;
+        $data = $this->post('/GetPriceList', ['appId' => 730, 'apikey' => $this->apiKey, 'search' => 'test']);
         return is_array($data) && !isset($data['error']);
     }
 }

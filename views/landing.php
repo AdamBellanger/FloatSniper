@@ -453,6 +453,30 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                         </svg>
                         <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Waxpeer</span>
                     </div>
+                    <!-- Buff Market -->
+                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
+                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="3" width="34" height="34" rx="8" stroke="currentColor" stroke-width="2.5" class="text-gray-700 dark:text-gray-300"/>
+                            <path d="M12 28V16l6 8 6-8v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300"/>
+                        </svg>
+                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Buff Market</span>
+                    </div>
+                    <!-- BitSkins -->
+                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
+                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="3" width="34" height="34" rx="6" stroke="currentColor" stroke-width="2.5" class="text-gray-700 dark:text-gray-300"/>
+                            <path d="M15 12v16M15 12h5a4 4 0 010 8h-5m0 0h6a4 4 0 010 8h-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300"/>
+                        </svg>
+                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">BitSkins</span>
+                    </div>
+                    <!-- SkinBaron -->
+                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
+                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 3l17 10v14l-17 10L3 27V13l17-10z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300"/>
+                            <path d="M20 13l7 4v8l-7 4-7-4v-8l7-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300" opacity="0.6"/>
+                        </svg>
+                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">SkinBaron</span>
+                    </div>
                     <!-- Discord -->
                     <div class="flex items-center gap-3 mx-12 sponsor-logo">
                         <i class="fa-brands fa-discord text-3xl text-gray-700 dark:text-gray-300"></i>
@@ -832,6 +856,9 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">Skinport</span></li>
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">DMarket</span></li>
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">Waxpeer</span></li>
+                        <li><span class="text-sm text-gray-500 dark:text-gray-400">Buff Market</span></li>
+                        <li><span class="text-sm text-gray-500 dark:text-gray-400">BitSkins</span></li>
+                        <li><span class="text-sm text-gray-500 dark:text-gray-400">SkinBaron</span></li>
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">Steam Market</span></li>
                     </ul>
                 </div>

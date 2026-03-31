@@ -35,6 +35,18 @@ $activeDeals = (int)$db->query("SELECT COUNT(*) FROM deals WHERE found_at >= NOW
 // Total scans today
 $totalScansToday = (int)$db->query("SELECT COUNT(*) FROM price_history WHERE tracked_at >= CURDATE()")->fetchColumn();
 
+// ── API usage stats from scan_cache ──
+$apiStats = $db->query("
+    SELECT source,
+           SUM(CASE WHEN cached_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR) THEN 1 ELSE 0 END) as calls_24h,
+           SUM(CASE WHEN cached_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) as calls_7d,
+           SUM(CASE WHEN cached_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 ELSE 0 END) as calls_30d,
+           MAX(cached_at) as last_call
+    FROM scan_cache
+    GROUP BY source
+    ORDER BY calls_24h DESC
+")->fetchAll();
+
 // ── Recent users (last 20) ──
 $recentUsers = $db->query("SELECT id, username, email, plan, steam_id, created_at FROM users ORDER BY created_at DESC LIMIT 20")->fetchAll();
 ?>
@@ -122,6 +134,110 @@ $recentUsers = $db->query("SELECT id, username, email, plan, steam_id, created_a
     </div>
 
 </div>
+
+<!-- API Consumption Chart -->
+<?php if (!empty($apiStats)): ?>
+<div data-animate class="bg-light-800 dark:bg-dark-700 border border-light-500/20 dark:border-dark-500/20 rounded-2xl overflow-hidden mb-8">
+    <div class="px-6 py-4 border-b border-light-500/20 dark:border-dark-500/20 flex items-center justify-between">
+        <div>
+            <h2 class="text-sm font-bold text-gray-900 dark:text-white">API Consumption</h2>
+            <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Calls per marketplace (scan cache)</p>
+        </div>
+        <div class="flex gap-1">
+            <button onclick="switchPeriod('24h')" id="btn-24h" class="api-period-btn px-3 py-1 text-[11px] font-semibold rounded-lg bg-accent text-white transition-colors">24h</button>
+            <button onclick="switchPeriod('7d')"  id="btn-7d"  class="api-period-btn px-3 py-1 text-[11px] font-semibold rounded-lg bg-light-600 dark:bg-dark-500 text-gray-400 hover:text-gray-200 transition-colors">7j</button>
+            <button onclick="switchPeriod('30d')" id="btn-30d" class="api-period-btn px-3 py-1 text-[11px] font-semibold rounded-lg bg-light-600 dark:bg-dark-500 text-gray-400 hover:text-gray-200 transition-colors">30j</button>
+        </div>
+    </div>
+    <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <!-- Chart horizontal -->
+        <div class="relative" style="height:<?= max(160, count($apiStats) * 42) ?>px">
+            <canvas id="apiChart"></canvas>
+        </div>
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-light-500/20 dark:border-dark-500/20">
+                        <th class="text-left pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">Marketplace</th>
+                        <th class="text-right pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">24h</th>
+                        <th class="text-right pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">7j</th>
+                        <th class="text-right pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">30j</th>
+                        <th class="text-right pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">Dernier appel</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-light-500/10 dark:divide-dark-500/10">
+                    <?php foreach ($apiStats as $row): ?>
+                    <tr>
+                        <td class="py-2 font-medium text-gray-800 dark:text-gray-200 capitalize"><?= htmlspecialchars($row['source']) ?></td>
+                        <td class="py-2 text-right font-semibold text-gray-900 dark:text-white"><?= (int)$row['calls_24h'] ?></td>
+                        <td class="py-2 text-right text-gray-500 dark:text-gray-400"><?= (int)$row['calls_7d'] ?></td>
+                        <td class="py-2 text-right text-gray-500 dark:text-gray-400"><?= (int)$row['calls_30d'] ?></td>
+                        <td class="py-2 text-right text-[11px] text-gray-400"><?= $row['last_call'] ? date('M j H:i', strtotime($row['last_call'])) : '—' ?></td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const apiData = {
+        labels: <?= json_encode(array_map(fn($r) => ucfirst($r['source']), $apiStats)) ?>,
+        '24h': <?= json_encode(array_map(fn($r) => (int)$r['calls_24h'], $apiStats)) ?>,
+        '7d':  <?= json_encode(array_map(fn($r) => (int)$r['calls_7d'],  $apiStats)) ?>,
+        '30d': <?= json_encode(array_map(fn($r) => (int)$r['calls_30d'], $apiStats)) ?>,
+    };
+    const palette = ['#6366f1','#22d3ee','#f59e0b','#10b981','#f43f5e','#a78bfa','#34d399','#fb923c'];
+    const isDark   = document.documentElement.classList.contains('dark');
+    const gridColor  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+    const labelColor = isDark ? '#9ca3af' : '#6b7280';
+
+    const chart = new Chart(document.getElementById('apiChart'), {
+        type: 'bar',
+        data: {
+            labels: apiData.labels,
+            datasets: [{
+                label: '24h',
+                data: apiData['24h'],
+                backgroundColor: palette.slice(0, apiData.labels.length).map(c => c + 'bb'),
+                borderColor:     palette.slice(0, apiData.labels.length),
+                borderWidth: 1.5,
+                borderRadius: 5,
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.x + ' appels' } }
+            },
+            scales: {
+                x: { beginAtZero: true, ticks: { color: labelColor, font: { size: 11 }, precision: 0 }, grid: { color: gridColor } },
+                y: { ticks: { color: labelColor, font: { size: 12, weight: '500' } }, grid: { display: false } }
+            }
+        }
+    });
+
+    window.switchPeriod = function(period) {
+        chart.data.datasets[0].data  = apiData[period];
+        chart.data.datasets[0].label = period;
+        chart.update();
+        document.querySelectorAll('.api-period-btn').forEach(b => {
+            b.classList.remove('bg-accent','text-white');
+            b.classList.add('bg-light-600','dark:bg-dark-500','text-gray-400');
+        });
+        const active = document.getElementById('btn-' + period);
+        active.classList.add('bg-accent','text-white');
+        active.classList.remove('bg-light-600','dark:bg-dark-500','text-gray-400');
+    };
+});
+</script>
+<?php endif; ?>
 
 <!-- Recent Users Table -->
 <div data-animate class="bg-light-800 dark:bg-dark-700 border border-light-500/20 dark:border-dark-500/20 rounded-2xl overflow-hidden">

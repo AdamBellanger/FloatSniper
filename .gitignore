@@ -1,5 +1,6 @@
 # Environment secrets
 .env
+.mcp.json
 
 # Cache files
 cache/*.json
@@ -15,6 +16,9 @@ assets/skins/index.json
 # Scripts - dev/test only
 scripts/test_steam_api.php
 scripts/check_gloves.php
+
+# Claude Code (contains API keys in settings.json)
+.claude/
 
 # IDE
 .vscode/
