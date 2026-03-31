@@ -421,60 +421,36 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                     </div>
                     <!-- CSFloat -->
                     <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="3" y="3" width="34" height="34" rx="8" stroke="currentColor" stroke-width="2.5" class="text-gray-700 dark:text-gray-300"/>
-                            <path d="M12 20h16M20 12v16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="text-gray-700 dark:text-gray-300"/>
-                        </svg>
+                        <img src="https://csfloat.com/assets/icons/favicon-32x32.png?v=2" alt="CSFloat" class="w-7 h-7 rounded object-contain">
                         <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">CSFloat</span>
                     </div>
                     <!-- Skinport -->
                     <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="2.5" class="text-gray-700 dark:text-gray-300"/>
-                            <path d="M13 26l7-16 7 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300"/>
-                            <line x1="16" y1="22" x2="24" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="text-gray-700 dark:text-gray-300"/>
-                        </svg>
+                        <img src="https://skinport.com/static/favicon-32x32.png" alt="Skinport" class="w-7 h-7 rounded object-contain">
                         <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Skinport</span>
                     </div>
                     <!-- DMarket -->
                     <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="3" y="3" width="34" height="34" rx="6" stroke="currentColor" stroke-width="2.5" class="text-gray-700 dark:text-gray-300"/>
-                            <path d="M12 14h6l5 12h-6l-5-12z" fill="currentColor" class="text-gray-700 dark:text-gray-300" opacity="0.7"/>
-                            <path d="M22 14h6l-5 12h-6l5-12z" fill="currentColor" class="text-gray-700 dark:text-gray-300"/>
-                        </svg>
+                        <img src="https://cdn-mp.dmarket.com/prod/v2-67-4/assets/img/apple-touch-icon/Dmarket_icon_152x152px.png" alt="DMarket" class="w-7 h-7 rounded object-contain">
                         <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">DMarket</span>
                     </div>
                     <!-- Waxpeer -->
                     <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="2.5" class="text-gray-700 dark:text-gray-300"/>
-                            <path d="M10 16l5 12 5-8 5 8 5-12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300"/>
-                        </svg>
+                        <img src="https://waxpeer.com/apple-touch-icon.png" alt="Waxpeer" class="w-7 h-7 rounded object-contain">
                         <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Waxpeer</span>
                     </div>
                     <!-- Buff Market -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="3" y="3" width="34" height="34" rx="8" stroke="currentColor" stroke-width="2.5" class="text-gray-700 dark:text-gray-300"/>
-                            <path d="M12 28V16l6 8 6-8v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300"/>
-                        </svg>
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Buff Market</span>
+                    <div class="flex items-center mx-12 sponsor-logo">
+                        <img src="https://buff.163.com/static/images/site/logo.png" alt="Buff Market" class="h-7 object-contain">
                     </div>
                     <!-- BitSkins -->
                     <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="3" y="3" width="34" height="34" rx="6" stroke="currentColor" stroke-width="2.5" class="text-gray-700 dark:text-gray-300"/>
-                            <path d="M15 12v16M15 12h5a4 4 0 010 8h-5m0 0h6a4 4 0 010 8h-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300"/>
-                        </svg>
+                        <img src="https://bitskins.com/favicon/favicon-32x32.png" alt="BitSkins" class="w-7 h-7 rounded object-contain">
                         <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">BitSkins</span>
                     </div>
                     <!-- SkinBaron -->
                     <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M20 3l17 10v14l-17 10L3 27V13l17-10z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300"/>
-                            <path d="M20 13l7 4v8l-7 4-7-4v-8l7-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" class="text-gray-700 dark:text-gray-300" opacity="0.6"/>
-                        </svg>
+                        <img src="https://skinbaron.de/favicon.png" alt="SkinBaron" class="w-7 h-7 rounded object-contain">
                         <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">SkinBaron</span>
                     </div>
                     <!-- Discord -->
@@ -487,18 +463,9 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                         <i class="fa-brands fa-stripe-s text-3xl text-gray-700 dark:text-gray-300"></i>
                         <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Stripe</span>
                     </div>
-                    <!-- Counter-Strike -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="2.5" class="text-gray-700 dark:text-gray-300"/>
-                            <circle cx="20" cy="20" r="11" stroke="currentColor" stroke-width="2" opacity="0.5" class="text-gray-700 dark:text-gray-300"/>
-                            <circle cx="20" cy="20" r="3" fill="currentColor" class="text-gray-700 dark:text-gray-300"/>
-                            <line x1="20" y1="3" x2="20" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="text-gray-700 dark:text-gray-300"/>
-                            <line x1="20" y1="31" x2="20" y2="37" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="text-gray-700 dark:text-gray-300"/>
-                            <line x1="3" y1="20" x2="9" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="text-gray-700 dark:text-gray-300"/>
-                            <line x1="31" y1="20" x2="37" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="text-gray-700 dark:text-gray-300"/>
-                        </svg>
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">CS2</span>
+                    <!-- CS2 -->
+                    <div class="flex items-center mx-12 sponsor-logo">
+                        <img src="https://cdn.akamai.steamstatic.com/apps/csgo/images/csgo_react/global/logo_cs_sm.png" alt="CS2" class="h-7 object-contain">
                     </div>
                     <!-- PayPal -->
                     <div class="flex items-center gap-3 mx-12 sponsor-logo">
