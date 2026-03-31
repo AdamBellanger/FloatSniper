@@ -109,13 +109,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         /* Tooltip règles mdp */
         .pwd-tooltip {
             opacity: 0;
-            transform: translateY(4px);
+            transform: translateY(-6px) scaleY(0.97);
+            transform-origin: top center;
             pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.22s ease, transform 0.22s ease, max-height 0.25s ease;
         }
         .pwd-tooltip.visible {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(0) scaleY(1);
+            max-height: 200px;
+            pointer-events: auto;
         }
         .pwd-rule-item { transition: color 0.25s ease; }
         .pwd-rule-icon { transition: all 0.25s ease; }
@@ -217,17 +222,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('password') ?></label>
                     <input type="password" id="reg-password" name="password" required minlength="8"
-                           class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10"
+                           class="auth-input w-full bg-light-700/60 dark:bg-dark-600/60 border border-light-500/30 dark:border-dark-500/30 rounded-xl px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400/60 dark:placeholder-gray-600 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/10 pwd-input-connected"
                            placeholder="<?= __('password_placeholder') ?>">
                     <!-- Indicateur force mot de passe -->
-                    <div class="mt-2 flex gap-1.5">
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40"></div>
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40"></div>
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40"></div>
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40"></div>
+                    <div class="mt-2 flex gap-1.5 px-0.5">
+                        <div class="pwd-bar flex-1 h-[3px] rounded-full" style="background:rgba(255,255,255,0.08)"></div>
+                        <div class="pwd-bar flex-1 h-[3px] rounded-full" style="background:rgba(255,255,255,0.08)"></div>
+                        <div class="pwd-bar flex-1 h-[3px] rounded-full" style="background:rgba(255,255,255,0.08)"></div>
+                        <div class="pwd-bar flex-1 h-[3px] rounded-full" style="background:rgba(255,255,255,0.08)"></div>
                     </div>
-                    <!-- Tooltip règles (apparaît au focus) -->
-                    <div id="pwd-tooltip" class="pwd-tooltip mt-2 bg-dark-600/95 dark:bg-dark-500/95 border border-accent/20 rounded-xl px-3.5 py-2.5 backdrop-blur-sm">
+                    <!-- Tooltip règles (apparaît au focus, collé sous les barres) -->
+                    <div id="pwd-tooltip" class="pwd-tooltip mt-1.5 bg-dark-700/98 dark:bg-dark-600/98 border border-accent/20 rounded-xl px-3.5 py-3 backdrop-blur-sm shadow-lg shadow-accent/5">
                         <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2"><?= getLang() === 'fr' ? 'Votre mot de passe doit contenir' : 'Your password must include' ?></p>
                         <div class="space-y-1.5">
                             <div class="pwd-rule-item flex items-center gap-2" data-rule="length">
@@ -351,18 +356,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [username, email, password, confirm].forEach(el => el.addEventListener('input', updateProgress));
 
     // ── Indicateur force mot de passe ──
-    const tooltip   = document.getElementById('pwd-tooltip');
-    const bars      = document.querySelectorAll('.pwd-bar');
-    // Palette site : gris → violet clair → violet → cyan accent
-    const barColors = ['#a29bfe55,#a29bfe', '#a29bfe,#6c5ce7', '#6c5ce7,#5a4bd1', '#6c5ce7,#00cec9'];
-    const pwdRules  = {
+    const tooltip  = document.getElementById('pwd-tooltip');
+    const bars     = document.querySelectorAll('.pwd-bar');
+    // Couleur unie par niveau (1→4 règles satisfaites) — palette site
+    const barPalette = ['#a29bfe', '#8b81f0', '#6c5ce7', '#00cec9'];
+    const pwdRules = {
         length:  v => v.length >= 8,
         upper:   v => /[A-Z]/.test(v),
         lower:   v => /[a-z]/.test(v),
         number:  v => /[0-9]/.test(v),
         special: v => /[^A-Za-z0-9]/.test(v),
     };
-    // Les 4 barres correspondent aux 4 règles hors longueur
     const barRules = ['upper', 'lower', 'number', 'special'];
 
     password.addEventListener('focus', () => tooltip.classList.add('visible'));
@@ -371,25 +375,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     password.addEventListener('input', function() {
         const val   = this.value;
         const count = barRules.filter(k => pwdRules[k](val)).length;
+        const color = count > 0 ? barPalette[count - 1] : null;
 
-        // Barres : s'allument dans l'ordre selon le nombre de règles OK
+        // Toutes les barres actives reçoivent la MÊME couleur unie
         bars.forEach((bar, i) => {
-            const on = i < count;
-            if (on) {
-                const [from, to] = barColors[count - 1].split(',');
-                bar.style.background = `linear-gradient(90deg, ${from}, ${to})`;
-                bar.classList.remove('bg-light-500/30', 'dark:bg-dark-500/40');
+            if (i < count && color) {
+                bar.style.background = color;
             } else {
-                bar.style.background = '';
-                bar.classList.add('bg-light-500/30', 'dark:bg-dark-500/40');
+                bar.style.background = 'rgba(255,255,255,0.08)';
             }
         });
 
         // Tooltip : coche chaque règle individuellement
         document.querySelectorAll('.pwd-rule-item').forEach(item => {
-            const key = item.dataset.rule;
-            const ok  = pwdRules[key](val);
-            item.classList.toggle('ok', ok);
+            item.classList.toggle('ok', pwdRules[item.dataset.rule](val));
         });
     });
 })();
