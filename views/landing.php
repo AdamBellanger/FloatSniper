@@ -464,8 +464,9 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                         <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Stripe</span>
                     </div>
                     <!-- CS2 -->
-                    <div class="flex items-center mx-12 sponsor-logo">
-                        <img src="https://cdn.akamai.steamstatic.com/apps/csgo/images/csgo_react/global/logo_cs_sm.png" alt="CS2" class="h-7 object-contain">
+                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
+                        <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/730/capsule_sm_120.jpg" alt="CS2" class="h-7 rounded object-contain">
+                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">CS2</span>
                     </div>
                     <!-- PayPal -->
                     <div class="flex items-center gap-3 mx-12 sponsor-logo">
