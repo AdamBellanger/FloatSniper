@@ -203,12 +203,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="number"></div>
                         <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="special"></div>
                     </div>
-                    <div class="flex gap-1.5 mt-1">
-                        <span class="pwd-label flex-1 text-center text-[9px] text-gray-400/60 dark:text-gray-600 transition-colors duration-300" data-rule="upper"><?= getLang() === 'fr' ? 'Maj' : 'Upper' ?></span>
-                        <span class="pwd-label flex-1 text-center text-[9px] text-gray-400/60 dark:text-gray-600 transition-colors duration-300" data-rule="lower"><?= getLang() === 'fr' ? 'Min' : 'Lower' ?></span>
-                        <span class="pwd-label flex-1 text-center text-[9px] text-gray-400/60 dark:text-gray-600 transition-colors duration-300" data-rule="number"><?= getLang() === 'fr' ? 'Chiffre' : 'Number' ?></span>
-                        <span class="pwd-label flex-1 text-center text-[9px] text-gray-400/60 dark:text-gray-600 transition-colors duration-300" data-rule="special"><?= getLang() === 'fr' ? 'Spécial' : 'Special' ?></span>
-                    </div>
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('confirm_password') ?></label>
@@ -320,12 +314,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             bar.style.background = ok ? okColor : '';
             bar.classList.toggle('bg-light-500/30', !ok);
             bar.classList.toggle('dark:bg-dark-500/40', !ok);
-        });
-        document.querySelectorAll('.pwd-label').forEach(label => {
-            const rule = label.dataset.rule;
-            const ok = rules[rule].test(val);
-            label.style.color = ok ? okColor : '';
-            label.classList.toggle('text-gray-400/60', !ok);
         });
     });
 })();
