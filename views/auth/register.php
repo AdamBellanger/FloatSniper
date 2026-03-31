@@ -198,11 +198,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                            placeholder="<?= __('password_placeholder') ?>">
                     <!-- Indicateur force mot de passe -->
                     <div class="mt-2 flex gap-1.5">
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="upper"></div>
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="lower"></div>
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="number"></div>
-                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300" data-rule="special"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300"></div>
+                        <div class="pwd-bar flex-1 h-1 rounded-full bg-light-500/30 dark:bg-dark-500/40 transition-colors duration-300"></div>
                     </div>
+                    <p class="text-[10px] text-gray-400/60 dark:text-gray-600 mt-1.5"><?= getLang() === 'fr' ? 'Min. 8 caractères · Maj · Min · Chiffre · Caractère spécial' : 'Min. 8 chars · Uppercase · Lowercase · Number · Special char' ?></p>
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider"><?= __('confirm_password') ?></label>
@@ -297,23 +298,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [username, email, password, confirm].forEach(el => el.addEventListener('input', updateProgress));
 
     // ── Indicateur force mot de passe ──
-    const rules = {
-        upper:   /[A-Z]/,
-        lower:   /[a-z]/,
-        number:  /[0-9]/,
-        special: /[^A-Za-z0-9]/,
-    };
-    const okColor   = '#00cec9';
-    const failColor = '';
+    // Les barres s'allument dans l'ordre selon le NOMBRE de règles satisfaites
+    const pwdRules  = [/[A-Z]/, /[a-z]/, /[0-9]/, /[^A-Za-z0-9]/];
+    const bars      = document.querySelectorAll('.pwd-bar');
+    const barColors = ['#f43f5e', '#f59e0b', '#6c5ce7', '#00cec9'];
 
     password.addEventListener('input', function() {
-        const val = this.value;
-        document.querySelectorAll('.pwd-bar').forEach(bar => {
-            const rule = bar.dataset.rule;
-            const ok = rules[rule].test(val);
-            bar.style.background = ok ? okColor : '';
-            bar.classList.toggle('bg-light-500/30', !ok);
-            bar.classList.toggle('dark:bg-dark-500/40', !ok);
+        const count = pwdRules.filter(r => r.test(this.value)).length;
+        bars.forEach((bar, i) => {
+            const on = i < count;
+            bar.style.background = on ? barColors[count - 1] : '';
+            bar.classList.toggle('bg-light-500/30', !on);
+            bar.classList.toggle('dark:bg-dark-500/40', !on);
         });
     });
 })();
