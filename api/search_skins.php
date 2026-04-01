@@ -36,14 +36,16 @@ if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheMaxAge) 
     $skinNames = json_decode(file_get_contents($cacheFile), true) ?? [];
 }
 
-// Si le cache est vide ou expiré, tenter de rafraîchir
-// Skinport exige Brotli — PHP curl ne le supporte pas toujours, on utilise le script CLI en fallback
+// Si le cache est vide ou expiré, régénérer via le script CLI (PHP_BINARY = xampp php)
 if (empty($skinNames)) {
     $scriptPath = __DIR__ . '/../scripts/refresh_skin_cache.php';
     if (file_exists($scriptPath)) {
-        $phpBin = PHP_BINARY ?: 'php';
-        exec('"' . $phpBin . '" "' . $scriptPath . '"', $output, $exitCode);
-        if ($exitCode === 0 && file_exists($cacheFile)) {
+        // Sur Windows avec XAMPP, PHP_BINARY pointe vers le bon exécutable
+        $phpBin = PHP_BINARY ?: 'C:/xampp/php/php.exe';
+        $phpBin = str_replace('/', DIRECTORY_SEPARATOR, $phpBin);
+        $scriptPath = str_replace('/', DIRECTORY_SEPARATOR, $scriptPath);
+        exec('"' . $phpBin . '" "' . $scriptPath . '" 2>&1', $output, $exitCode);
+        if (file_exists($cacheFile)) {
             $skinNames = json_decode(file_get_contents($cacheFile), true) ?? [];
         }
     }

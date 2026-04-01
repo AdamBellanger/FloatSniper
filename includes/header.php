@@ -9,6 +9,20 @@ $currentUser = currentUser();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?= csrfMeta() ?>
     <title><?= $pageTitle ?? 'FloatSniper' ?></title>
+    <!-- ↓ DOIT être avant tailwind pour éviter le flash blanc au chargement -->
+    <script>
+        (function() {
+            var d = document.documentElement;
+            var saved = localStorage.getItem('theme');
+            var isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDark) {
+                d.classList.add('dark');
+                d.style.backgroundColor = '#0a0a0f';
+            } else {
+                d.style.backgroundColor = '#f8f9fb';
+            }
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -43,19 +57,14 @@ $currentUser = currentUser();
             }
         }
     </script>
-    <!-- Appliquer le thème AVANT le rendu pour éviter le flash -->
+    <!-- Sync langue localStorage → session si besoin -->
     <script>
         (function() {
-            const saved = localStorage.getItem('theme');
-            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-            }
-            // Sync language from localStorage to session on first visit
-            const lang = localStorage.getItem('lang');
+            var lang = localStorage.getItem('lang');
             if (lang && !new URLSearchParams(window.location.search).has('lang')) {
-                const serverLang = '<?= getLang() ?>';
+                var serverLang = '<?= getLang() ?>';
                 if (lang !== serverLang) {
-                    const url = new URL(window.location.href);
+                    var url = new URL(window.location.href);
                     url.searchParams.set('lang', lang);
                     window.location.replace(url.toString());
                 }

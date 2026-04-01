@@ -25,7 +25,7 @@ class BitSkinsClient {
             CURLOPT_URL            => $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPHEADER     => $headers,
-            CURLOPT_TIMEOUT        => 30,
+            CURLOPT_TIMEOUT        => 10,
             CURLOPT_USERAGENT      => 'FloatSniper/1.0',
             CURLOPT_ENCODING       => '',
         ]);

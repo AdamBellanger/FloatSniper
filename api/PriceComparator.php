@@ -98,9 +98,24 @@ class PriceComparator {
     }
 
     /**
-     * Comparer les prix d'un skin sur tous les marketplaces
+     * Comparer les prix d'un skin sur tous les marketplaces (cache fichier 15 min)
      */
     public function compare(string $marketHashName): array {
+        $cacheDir  = __DIR__ . '/../cache/compare';
+        $cacheFile = $cacheDir . '/' . md5($marketHashName) . '.json';
+        $cacheTtl  = 900; // 15 minutes
+
+        if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheTtl) {
+            $cached = json_decode(file_get_contents($cacheFile), true);
+            if ($cached && !empty($cached['prices'])) {
+                return $cached;
+            }
+        }
+
+        if (!is_dir($cacheDir)) {
+            mkdir($cacheDir, 0755, true);
+        }
+
         $results = [
             'market_hash_name' => $marketHashName,
             'prices' => [],
@@ -234,8 +249,11 @@ class PriceComparator {
             }
         }
 
-        // Sauvegarder la comparaison
+        // Sauvegarder la comparaison en BDD et en cache fichier
         $this->saveComparison($results);
+        if (!empty($results['prices'])) {
+            @file_put_contents($cacheFile, json_encode($results, JSON_UNESCAPED_UNICODE));
+        }
 
         return $results;
     }

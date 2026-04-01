@@ -1,14 +1,20 @@
 <?php
 
-// Secure session configuration
+// Desktop app sends X-Desktop-App: 1 header → session persists 30 days
+$isDesktopApp = ($_SERVER['HTTP_X_DESKTOP_APP'] ?? '') === '1';
+$sessionLifetime = $isDesktopApp ? (86400 * 30) : 0;
+
 session_set_cookie_params([
-    'lifetime' => 0,          // Session cookie (expires when browser closes)
+    'lifetime' => $sessionLifetime,
     'path' => '/',
     'domain' => '',
     'secure' => ($_SERVER['HTTPS'] ?? '') === 'on',
-    'httponly' => true,        // Prevent JS access to session cookie
-    'samesite' => 'Lax',      // CSRF protection
+    'httponly' => true,
+    'samesite' => 'Lax',
 ]);
+if ($isDesktopApp) {
+    ini_set('session.gc_maxlifetime', 86400 * 30);
+}
 session_start();
 
 require_once __DIR__ . '/env.php';
@@ -91,8 +97,8 @@ function requireAuth(): void {
         exit;
     }
 
-    // Session timeout: 2 hours of inactivity
-    $maxIdleTime = 7200;
+    // Session timeout: 2h web, 30 days desktop app
+    $maxIdleTime = (($_SERVER['HTTP_X_DESKTOP_APP'] ?? '') === '1') ? (86400 * 30) : 7200;
     if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) > $maxIdleTime) {
         session_unset();
         session_destroy();

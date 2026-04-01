@@ -28,7 +28,7 @@ class CsfloatClient {
                 'Authorization: ' . $this->apiKey,
                 'Content-Type: application/json',
             ],
-            CURLOPT_TIMEOUT => 30,
+            CURLOPT_TIMEOUT => 10,
         ]);
 
         $response = curl_exec($ch);

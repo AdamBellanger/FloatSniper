@@ -4,6 +4,7 @@
 
 # Cache files
 cache/*.json
+cache/compare/
 
 # Uploaded files
 public/uploads/avatars/*

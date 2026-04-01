@@ -307,14 +307,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             </script>
 
-            <!-- Steam -->
-            <a href="/FloatSniper/views/auth/steam.php"
-               class="w-full flex items-center justify-center gap-2.5 py-2.5 mt-2 bg-[#1b2838] hover:bg-[#2a475e] border border-[#2a475e]/40 rounded-xl text-sm font-medium text-[#c7d5e0] hover:text-white shadow-sm shadow-[#1b2838]/30 dark:shadow-[#1b2838]/50 hover:shadow-md hover:shadow-[#1b2838]/40 dark:hover:shadow-[#1b2838]/60 transition-all">
+            <!-- Steam (popup) -->
+            <button type="button" onclick="openSteamAuth()"
+               class="w-full flex items-center justify-center gap-2.5 py-2.5 mt-2 bg-[#1b2838] hover:bg-[#2a475e] border border-[#2a475e]/40 rounded-xl text-sm font-medium text-[#c7d5e0] hover:text-white shadow-sm shadow-[#1b2838]/30 dark:shadow-[#1b2838]/50 hover:shadow-md hover:shadow-[#1b2838]/40 dark:hover:shadow-[#1b2838]/60 transition-all cursor-pointer">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M11.979 0C5.678 0 .511 4.86.022 10.96l6.432 2.658a3.387 3.387 0 0 1 1.912-.59c.064 0 .128.003.191.006l2.861-4.142V8.86c0-2.495 2.031-4.525 4.528-4.525 2.495 0 4.527 2.03 4.527 4.525 0 2.496-2.032 4.525-4.527 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 12.001-5.373 12.001-12S18.606 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.985 1.3 1.2a2.263 2.263 0 0 0 2.898-1.37 2.253 2.253 0 0 0 .003-1.738 2.251 2.251 0 0 0-1.207-1.203 2.267 2.267 0 0 0-1.68-.098l1.523.63a1.665 1.665 0 0 1-.677 3.189 1.665 1.665 0 0 1-.687-.001zm8.407-5.463a3.019 3.019 0 0 1-3.015-3.015 3.019 3.019 0 0 1 3.015-3.015 3.019 3.019 0 0 1 3.015 3.015 3.019 3.019 0 0 1-3.015 3.015zm-.005-5.277a2.268 2.268 0 0 0-2.262 2.262 2.268 2.268 0 0 0 2.262 2.263 2.268 2.268 0 0 0 2.262-2.263 2.268 2.268 0 0 0-2.262-2.262z"/>
                 </svg>
                 <?= getLang() === 'fr' ? 'Continuer avec Steam' : 'Continue with Steam' ?>
-            </a>
+            </button>
+            <script>
+            function openSteamAuth() {
+                const w = 520, h = 680;
+                const left = (screen.width - w) / 2;
+                const top = (screen.height - h) / 2;
+                const popup = window.open(
+                    '/FloatSniper/views/auth/steam.php?popup=1',
+                    'steam_auth',
+                    `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+                );
+                const timer = setInterval(() => {
+                    if (popup && popup.closed) { clearInterval(timer); window.location.reload(); }
+                }, 500);
+            }
+            </script>
 
             <p class="text-center text-xs text-gray-400 dark:text-gray-500 mt-5">
                 <?= __('already_account') ?>
