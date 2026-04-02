@@ -8,6 +8,83 @@ $userId = $_SESSION['user_id'];
 $currentUser = currentUser();
 $userPlan = $currentUser['plan'] ?? 'free';
 $paymentStatus = $_GET['payment'] ?? '';
+$isDesktopReturn = !empty($_GET['desktop']);
+
+// Si retour depuis paiement dans l'app desktop → afficher page de retour standalone
+if ($isDesktopReturn && in_array($paymentStatus, ['success', 'cancel', 'upgraded'])) {
+    $isSuccess = $paymentStatus !== 'cancel';
+    $msg = $isSuccess
+        ? (getLang() === 'fr' ? 'Paiement effectué !' : 'Payment successful!')
+        : (getLang() === 'fr' ? 'Paiement annulé' : 'Payment cancelled');
+    $desc = $isSuccess
+        ? (getLang() === 'fr' ? 'Votre plan a été mis à jour. Retournez dans l\'application FloatSniper pour continuer.' : 'Your plan has been updated. Return to the FloatSniper app to continue.')
+        : (getLang() === 'fr' ? 'Votre paiement a été annulé. Aucun montant n\'a été débité.' : 'Your payment was cancelled. No amount was charged.');
+    ?>
+<!DOCTYPE html>
+<html lang="<?= getLang() ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloatSniper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: {
+                dark: { 900: '#0a0a0f', 800: '#0f0f17', 700: '#161622', 600: '#1e1e2e', 500: '#2a2a3d' },
+                accent: { DEFAULT: '#6c5ce7', dark: '#5a4bd1' },
+                success: '#00b894', warning: '#fdcb6e',
+            }}}
+        }
+    </script>
+    <script>(function(){const s=localStorage.getItem('theme');if(s==='dark'||(!s&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}})()</script>
+    <link rel="icon" type="image/x-icon" href="/public/favicon.ico">
+    <style>
+        *{font-family:'Inter',system-ui,sans-serif;}
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        @keyframes crosshairSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+        .float-animation{animation:float 3s ease-in-out infinite}
+        .logo-crosshair{animation:crosshairSpin 8s linear infinite;transform-origin:20px 20px}
+    </style>
+</head>
+<body class="bg-light-900 dark:bg-dark-900 min-h-screen flex items-center justify-center p-6">
+    <div class="text-center max-w-lg mx-auto">
+        <div class="mx-auto mb-8 float-animation" style="width:56px;height:56px;">
+            <svg viewBox="0 0 40 40" fill="none" style="width:56px;height:56px;">
+                <circle cx="20" cy="20" r="13" stroke="#6c5ce7" stroke-width="2" opacity="0.5"/>
+                <circle cx="20" cy="20" r="4" fill="#6c5ce7"/>
+                <g class="logo-crosshair">
+                    <line x1="20" y1="2" x2="20" y2="10" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="20" y1="30" x2="20" y2="38" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="2" y1="20" x2="10" y2="20" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="30" y1="20" x2="38" y2="20" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/>
+                </g>
+                <circle cx="20" cy="20" r="1.5" fill="#00cec9"/>
+            </svg>
+        </div>
+        <div class="w-14 h-14 mx-auto mb-5 rounded-xl flex items-center justify-center <?= $isSuccess ? 'bg-green-500/20' : 'bg-yellow-500/20' ?>">
+            <?php if ($isSuccess): ?>
+                <svg class="w-7 h-7 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <?php else: ?>
+                <svg class="w-7 h-7 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            <?php endif; ?>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-3"><?= $msg ?></h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-8 max-w-sm mx-auto leading-relaxed"><?= $desc ?></p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="https://floatsniper.app" class="px-6 py-2.5 bg-accent hover:bg-accent-dark text-white text-sm font-medium rounded-xl transition-all hover:shadow-lg hover:shadow-accent/20">
+                <?= getLang() === 'fr' ? 'Ouvrir FloatSniper' : 'Open FloatSniper' ?>
+            </a>
+            <button onclick="window.close()" class="px-6 py-2.5 bg-gray-100 dark:bg-dark-700 hover:bg-gray-200 dark:hover:bg-dark-600 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-xl border border-gray-200 dark:border-dark-500 transition-all">
+                <?= getLang() === 'fr' ? 'Fermer cet onglet' : 'Close this tab' ?>
+            </button>
+        </div>
+    </div>
+</body>
+</html>
+    <?php
+    exit;
+}
 
 // Fallback: quand l'user revient de Stripe avec success, vérifier son abonnement via l'API
 if ($paymentStatus === 'success' && $currentUser['stripe_customer_id']) {
@@ -343,14 +420,16 @@ function processPayment(method) {
     });
 
     const endpoints = {
-        stripe: '/FloatSniper/api/stripe_checkout.php',
-        paypal: '/FloatSniper/api/paypal_checkout.php',
-        crypto: '/FloatSniper/api/coinbase_checkout.php',
+        stripe: '/api/stripe_checkout.php',
+        paypal: '/api/paypal_checkout.php',
+        crypto: '/api/coinbase_checkout.php',
     };
     const endpoint = endpoints[method] || endpoints.stripe;
 
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const formData = new FormData();
     formData.append('plan', selectedPlan);
+    formData.append('csrf_token', csrfToken);
 
     fetch(endpoint, {
         method: 'POST',
@@ -361,6 +440,9 @@ function processPayment(method) {
     .then(data => {
         if (data.url) {
             window.location.href = data.url;
+            // In desktop app, the page doesn't navigate away (Electron intercepts
+            // external URLs and opens them in the system browser), so re-enable buttons.
+            setTimeout(resetModal, 300);
         } else {
             alert(data.error || 'Error');
             resetModal();

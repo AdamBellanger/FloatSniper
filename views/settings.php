@@ -406,7 +406,7 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <!-- Application Desktop -->
-<div data-animate class="mt-6 bg-light-800 dark:bg-dark-700 border border-light-500/30 dark:border-dark-500/30 rounded-xl p-6">
+<div id="desktop-download-card" data-animate class="mt-6 bg-light-800 dark:bg-dark-700 border border-light-500/30 dark:border-dark-500/30 rounded-xl p-6">
     <div class="flex items-center justify-between">
         <div>
             <h2 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">

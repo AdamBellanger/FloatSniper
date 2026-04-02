@@ -123,7 +123,7 @@ function requireAuth(): void {
  */
 function redirectIfAuth(): void {
     if (isLoggedIn()) {
-        header('Location: ' . APP_URL . '/');
+        header('Location: ' . APP_URL . '/index.php');
         exit;
     }
 }

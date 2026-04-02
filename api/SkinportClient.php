@@ -18,7 +18,7 @@ class SkinportClient {
 
         $headers = [
             'Content-Type: application/json',
-            'Accept-Encoding: br',
+            'Accept-Encoding: br, gzip, deflate',
         ];
 
         if ($auth && $this->clientId && $this->clientSecret) {
@@ -33,6 +33,8 @@ class SkinportClient {
             CURLOPT_HTTPHEADER => $headers,
             CURLOPT_TIMEOUT => 10,
             CURLOPT_USERAGENT => 'FloatSniper/1.0',
+            // Do NOT set CURLOPT_ENCODING — it would override our Accept-Encoding header
+            // On Linux with brotli-capable libcurl, we handle it manually below
         ]);
 
         $response = curl_exec($ch);
@@ -43,54 +45,44 @@ class SkinportClient {
             return null;
         }
 
-        // Try JSON decode directly first (in case response is not compressed)
+        // Try JSON decode directly (works when libcurl auto-decompressed or plain response)
         $data = json_decode($response, true);
         if ($data !== null) {
             return $data;
         }
 
-        // Response is likely Brotli-compressed — decompress via brotli CLI
+        // Response is Brotli-compressed (libcurl without brotli support returns raw bytes)
         if (function_exists('brotli_uncompress')) {
             $decoded = brotli_uncompress($response);
-        } else {
-            $tmpFile = sys_get_temp_dir() . '/skinport_br_' . uniqid() . '.br';
-            file_put_contents($tmpFile, $response);
-            // Try known brotli binary locations
-            $candidates = [
-                'C:/xampp/php/brotli.exe',
-                'C:/Program Files/Git/mingw64/bin/brotli.exe',
-                '/mingw64/bin/brotli',
-                'brotli',
-            ];
-            $brotliCmd = null;
-            foreach ($candidates as $candidate) {
-                if (str_contains($candidate, '/') || str_contains($candidate, '\\')) {
-                    if (file_exists($candidate)) { $brotliCmd = '"' . $candidate . '"'; break; }
-                } else {
-                    $brotliCmd = $candidate;
-                    break;
-                }
-            }
-            $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
-            $decoded = $brotliCmd ? shell_exec($brotliCmd . ' -d -c ' . escapeshellarg($tmpFile) . ' 2>' . $null) : false;
-            @unlink($tmpFile);
+            if ($decoded) return json_decode($decoded, true);
         }
 
-        if (!$decoded) {
-            return null;
-        }
-
-        return json_decode($decoded, true);
+        return null;
     }
 
     /**
      * Récupérer tous les items avec leurs prix (endpoint public, pas besoin d'auth)
+     * Cache global 2h — Skinport rate-limite les IPs qui rappellent trop souvent
      */
     public function getItems(string $appId = '730', string $currency = 'USD'): ?array {
-        return $this->get('/items', [
+        $cacheFile = sys_get_temp_dir() . '/skinport_items_' . $appId . '_' . $currency . '.json';
+        $cacheTtl  = 7200; // 2 heures
+
+        if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheTtl) {
+            $cached = json_decode(file_get_contents($cacheFile), true);
+            if ($cached) return $cached;
+        }
+
+        $data = $this->get('/items', [
             'app_id' => $appId,
             'currency' => $currency,
         ]);
+
+        if ($data) {
+            @file_put_contents($cacheFile, json_encode($data));
+        }
+
+        return $data;
     }
 
     /**

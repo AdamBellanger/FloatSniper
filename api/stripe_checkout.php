@@ -69,7 +69,8 @@ if (!$stripeCustomerId) {
 }
 
 // Créer la session Checkout
-$session = $stripe->createCheckoutSession($stripeCustomerId, $priceId, $userId);
+$isDesktop = !empty($_SERVER['HTTP_X_DESKTOP_APP']);
+$session = $stripe->createCheckoutSession($stripeCustomerId, $priceId, $userId, $isDesktop);
 
 if (!isset($session['url'])) {
     http_response_code(500);

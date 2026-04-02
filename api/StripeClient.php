@@ -24,14 +24,14 @@ class StripeClient {
     /**
      * Créer une session Checkout pour un abonnement
      */
-    public function createCheckoutSession(string $customerId, string $priceId, int $userId): array {
+    public function createCheckoutSession(string $customerId, string $priceId, int $userId, bool $desktop = false): array {
         return $this->post('/checkout/sessions', [
             'customer' => $customerId,
             'mode' => 'subscription',
             'line_items[0][price]' => $priceId,
             'line_items[0][quantity]' => 1,
-            'success_url' => STRIPE_BASE_URL . '/views/plans.php?payment=success',
-            'cancel_url' => STRIPE_BASE_URL . '/views/plans.php?payment=cancel',
+            'success_url' => $desktop ? 'floatsniper://payment/success' : STRIPE_BASE_URL . '/views/plans.php?payment=success',
+            'cancel_url' => $desktop ? 'floatsniper://payment/cancel' : STRIPE_BASE_URL . '/views/plans.php?payment=cancel',
             'metadata[user_id]' => $userId,
             'subscription_data[metadata][user_id]' => $userId,
         ]);
