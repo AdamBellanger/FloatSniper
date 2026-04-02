@@ -9,6 +9,10 @@ $currentUser = currentUser();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?= csrfMeta() ?>
     <title><?= $pageTitle ?? 'FloatSniper' ?></title>
+    <link rel="icon" type="image/x-icon" href="/public/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
     <!-- ↓ DOIT être avant tailwind pour éviter le flash blanc au chargement -->
     <script>
         (function() {

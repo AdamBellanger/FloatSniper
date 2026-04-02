@@ -295,6 +295,9 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button onclick="changePlan(<?= $user['id'] ?>)" class="px-2.5 py-1 bg-accent hover:bg-accent-dark text-white text-[11px] font-medium rounded-lg transition-colors btn-shine">
                                 Save
                             </button>
+                            <button onclick="deleteUser(<?= $user['id'] ?>, '<?= htmlspecialchars(addslashes($user['username'])) ?>')" class="flex items-center justify-center w-6 h-6 bg-danger/10 hover:bg-danger text-danger hover:text-white rounded-lg transition-colors ml-1" title="Supprimer">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
                         </div>
                     </td>
                 </tr>
@@ -359,6 +362,30 @@ async function changePlan(userId) {
     }
 
     btn.disabled = false;
+}
+
+async function deleteUser(userId, username) {
+    if (!confirm('Supprimer le compte de ' + username + ' ? Cette action est irréversible.')) return;
+
+    try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const formData = new FormData();
+        formData.append('action', 'delete_user');
+        formData.append('user_id', userId);
+        formData.append('csrf_token', csrfToken);
+
+        const res = await fetch('/api/admin_actions.php', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        if (data.success) {
+            const row = document.getElementById('user-row-' + userId);
+            if (row) row.remove();
+        } else {
+            alert('Erreur : ' + (data.error || 'Unknown error'));
+        }
+    } catch (err) {
+        alert('Erreur réseau : ' + err.message);
+    }
 }
 </script>
 

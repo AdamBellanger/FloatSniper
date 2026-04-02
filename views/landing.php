@@ -8,6 +8,10 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= __('landing_title') ?></title>
+    <link rel="icon" type="image/x-icon" href="/public/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -249,8 +253,11 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
             <div class="w-px h-5 bg-gray-200 dark:bg-dark-500"></div>
 
             <!-- Auth buttons -->
-            <a href="/FloatSniper/views/auth/login.php" class="px-4 py-1.5 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white rounded-full hover:bg-gray-100 dark:hover:bg-dark-500 transition-all"><?= __('login') ?></a>
-            <a href="/FloatSniper/views/auth/register.php" class="btn-shine px-5 py-2 bg-accent hover:bg-accent-dark text-white text-sm font-bold rounded-full transition-all shadow-md shadow-accent/25"><?= __('start_free') ?></a>
+            <a href="/views/auth/login.php" class="px-4 py-1.5 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white rounded-full hover:bg-gray-100 dark:hover:bg-dark-500 transition-all"><?= __('login') ?></a>
+            <a href="/public/downloads/FloatSniper-Setup.exe" title="<?= getLang() === 'fr' ? 'Télécharger l\'app Windows' : 'Download Windows App' ?>" class="flex items-center justify-center w-8 h-8 text-gray-500 dark:text-gray-400 hover:text-accent transition-all rounded-full hover:bg-accent/10">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            </a>
+            <a href="/views/auth/register.php" class="btn-shine px-5 py-2 bg-accent hover:bg-accent-dark text-white text-sm font-bold rounded-full transition-all shadow-md shadow-accent/25"><?= __('start_free') ?></a>
         </div>
     </nav>
 

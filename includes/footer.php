@@ -358,9 +358,14 @@
                 else if (e.key === 'Escape') { dropdown.classList.add('hidden'); }
             });
 
-            document.addEventListener('click', function(e) {
-                if (!e.target.closest('#' + (config.containerId || config.inputId))) dropdown.classList.add('hidden');
-            });
+            const _closeId = config.containerId || config.inputId;
+            if (!document._skinAcClosers) document._skinAcClosers = new Set();
+            if (!document._skinAcClosers.has(_closeId)) {
+                document._skinAcClosers.add(_closeId);
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('#' + _closeId)) dropdown.classList.add('hidden');
+                });
+            }
 
             return { doSearch, setCategory: function(cat) { activeCategory = cat; doSearch(); } };
         };

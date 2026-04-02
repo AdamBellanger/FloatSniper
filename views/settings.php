@@ -405,6 +405,23 @@ require_once __DIR__ . '/../includes/header.php';
 
 </div>
 
+<!-- Application Desktop -->
+<div data-animate class="mt-6 bg-light-800 dark:bg-dark-700 border border-light-500/30 dark:border-dark-500/30 rounded-xl p-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <?= getLang() === 'fr' ? 'Application Desktop' : 'Desktop App' ?>
+            </h2>
+            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1"><?= getLang() === 'fr' ? 'Télécharge FloatSniper pour Windows — notifications natives, accès rapide depuis la barre des tâches.' : 'Download FloatSniper for Windows — native notifications, quick access from the taskbar.' ?></p>
+        </div>
+        <a href="/public/downloads/FloatSniper-Setup.exe" class="btn-shine flex items-center gap-2 px-5 py-2.5 bg-accent hover:bg-accent-dark text-white text-sm font-medium rounded-lg transition-colors flex-shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <?= getLang() === 'fr' ? 'Télécharger .exe' : 'Download .exe' ?>
+        </a>
+    </div>
+</div>
+
 <!-- Plan actuel -->
 <div data-animate class="mt-6 bg-light-800 dark:bg-dark-700 border border-light-500/30 dark:border-dark-500/30 rounded-xl p-6">
     <div class="flex items-center justify-between">
