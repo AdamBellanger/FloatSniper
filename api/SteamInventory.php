@@ -123,34 +123,34 @@ class SteamInventory
     }
 
     /**
-     * Fetch prices via CSFloat API for a list of item names.
-     * Uses scan_cache (20-min TTL) to avoid redundant API calls.
+     * Fetch prices via Steam Market API for a list of item names.
+     * Uses scan_cache (1h TTL) to avoid redundant API calls.
      * Returns [market_hash_name => price_in_dollars]
      */
     public function fetchPrices(string $currency = 'USD', array $itemNames = []): array
     {
         require_once __DIR__ . '/../config/app.php';
-        require_once __DIR__ . '/../config/csfloat.php';
+        require_once __DIR__ . '/SteamMarketClient.php';
 
         $db = getDB();
+        $steam = new SteamMarketClient();
         $prices = [];
         $toFetch = $itemNames;
 
-        // 1) Batch check scan_cache for recent prices (< 20 min)
+        // 1) Check scan_cache (1h TTL)
         if (!empty($itemNames)) {
             $placeholders = implode(',', array_fill(0, count($itemNames), '?'));
             $stmt = $db->prepare("
                 SELECT market_hash_name, min_price FROM scan_cache
-                WHERE market_hash_name IN ($placeholders) AND source = 'csfloat'
+                WHERE market_hash_name IN ($placeholders) AND source = 'steam'
                   AND cached_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)
                   AND min_price > 0
                 ORDER BY cached_at DESC
             ");
             $stmt->execute(array_values($itemNames));
-            $cached = $stmt->fetchAll();
 
             $cachedNames = [];
-            foreach ($cached as $row) {
+            foreach ($stmt->fetchAll() as $row) {
                 $name = $row['market_hash_name'];
                 if (!isset($cachedNames[$name])) {
                     $prices[$name] = (float)$row['min_price'];
@@ -160,78 +160,28 @@ class SteamInventory
             $toFetch = array_values(array_diff($itemNames, array_keys($cachedNames)));
         }
 
-        // 2) Fetch missing prices from CSFloat (parallel with curl_multi, batches of 5)
-        $apiKey = CSFLOAT_API_KEY ?? '';
-        $batchSize = 5;
-        $batches = array_chunk($toFetch, $batchSize);
+        // 2) Fetch missing prices from Steam Market (sequential, 1 req/3s to respect rate limit)
+        $stmtCache = $db->prepare("
+            INSERT INTO scan_cache (market_hash_name, source, min_price, avg_price, total_listings, cached_at)
+            VALUES (:name, 'steam', :min, :avg, :vol, NOW())
+            ON DUPLICATE KEY UPDATE min_price = VALUES(min_price), avg_price = VALUES(avg_price), cached_at = NOW()
+        ");
 
-        foreach ($batches as $batch) {
-            $mh = curl_multi_init();
-            $handles = [];
-
-            foreach ($batch as $name) {
-                $url = CSFLOAT_API_BASE . '/listings?' . http_build_query([
-                    'market_hash_name' => $name,
-                    'sort_by' => 'lowest_price',
-                    'limit' => 1,
+        foreach ($toFetch as $i => $name) {
+            $data = $steam->getItemPrice($name);
+            if ($data && $data['lowest_price']) {
+                $price = $data['lowest_price'];
+                $prices[$name] = $price;
+                $stmtCache->execute([
+                    ':name' => $name,
+                    ':min'  => $price,
+                    ':avg'  => $data['median_price'] ?? $price,
+                    ':vol'  => $data['volume'] ?? 0,
                 ]);
-
-                $ch = curl_init();
-                curl_setopt_array($ch, [
-                    CURLOPT_URL => $url,
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_TIMEOUT => 15,
-                    CURLOPT_HTTPHEADER => [
-                        'Authorization: ' . $apiKey,
-                        'Content-Type: application/json',
-                    ],
-                ]);
-
-                curl_multi_add_handle($mh, $ch);
-                $handles[$name] = $ch;
             }
-
-            // Execute all requests in parallel
-            do {
-                $status = curl_multi_exec($mh, $active);
-                if ($active) {
-                    curl_multi_select($mh);
-                }
-            } while ($active && $status === CURLM_OK);
-
-            // Process results
-            foreach ($handles as $name => $ch) {
-                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-                $response = curl_multi_getcontent($ch);
-                curl_multi_remove_handle($mh, $ch);
-                curl_close($ch);
-
-                if ($httpCode === 200 && $response) {
-                    $data = json_decode($response, true);
-                    $listings = $data['data'] ?? $data ?? [];
-
-                    if (!empty($listings) && is_array($listings)) {
-                        $listing = is_array($listings[0] ?? null) ? $listings[0] : $listings;
-                        $priceCents = $listing['price'] ?? null;
-                        if ($priceCents !== null) {
-                            $priceDollars = (float)$priceCents / 100;
-                            $prices[$name] = $priceDollars;
-
-                            $stmt = $db->prepare("
-                                INSERT INTO scan_cache (market_hash_name, source, min_price, avg_price, total_listings, cached_at)
-                                VALUES (:name, 'csfloat', :min_price, :avg_price, 1, NOW())
-                            ");
-                            $stmt->execute([':name' => $name, ':min_price' => $priceDollars, ':avg_price' => $priceDollars]);
-                        }
-                    }
-                }
-            }
-
-            curl_multi_close($mh);
-
-            // Small pause between batches to respect rate limits
-            if (count($batches) > 1) {
-                usleep(200000); // 200ms between batches
+            // 500ms entre chaque requête pour éviter le rate limit Steam
+            if ($i < count($toFetch) - 1) {
+                usleep(500000);
             }
         }
 
@@ -260,7 +210,7 @@ class SteamInventory
             if (isset($prices[$name])) {
                 $item['unit_price'] = $prices[$name];
                 $item['total_value'] = $prices[$name] * $item['quantity'];
-                $item['price_source'] = 'csfloat';
+                $item['price_source'] = 'steam';
                 $totalValue += $item['total_value'];
                 $pricedCount++;
             } else {

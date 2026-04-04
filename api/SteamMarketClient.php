@@ -46,6 +46,55 @@ class SteamMarketClient {
     }
 
     /**
+     * Récupérer l'historique des ventes mondiales Steam (30 derniers jours)
+     * Retourne un tableau de ['date' => 'YYYY-MM-DD', 'avg_price' => float, 'volume' => int]
+     */
+    public function getPriceHistory(string $marketHashName): ?array {
+        $url = $this->baseUrl . '/pricehistory/?appid=730'
+             . '&market_hash_name=' . urlencode($marketHashName);
+
+        $data = $this->get($url);
+        if (!$data || !($data['success'] ?? false) || empty($data['prices'])) {
+            return null;
+        }
+
+        // Steam renvoie : [["May 01 2025 01: +0", "12.34", "56"], ...]
+        // On agrège par jour
+        $byDay = [];
+        foreach ($data['prices'] as $entry) {
+            $dateRaw = $entry[0] ?? '';
+            $price   = (float)($entry[1] ?? 0);
+            $vol     = (int)($entry[2] ?? 0);
+            if (!$price) continue;
+
+            // Extraire la date : "May 01 2025 01: +0" → "2025-05-01"
+            if (preg_match('/^(\w+ \d+ \d+)/', $dateRaw, $m)) {
+                $day = date('Y-m-d', strtotime($m[1]));
+            } else {
+                continue;
+            }
+
+            if (!isset($byDay[$day])) {
+                $byDay[$day] = ['sum' => 0, 'count' => 0, 'volume' => 0];
+            }
+            $byDay[$day]['sum']    += $price;
+            $byDay[$day]['count']  += 1;
+            $byDay[$day]['volume'] += $vol;
+        }
+
+        $result = [];
+        foreach ($byDay as $day => $d) {
+            $result[] = [
+                'date'      => $day,
+                'avg_price' => round($d['sum'] / $d['count'], 2),
+                'volume'    => $d['volume'],
+            ];
+        }
+        usort($result, fn($a, $b) => strcmp($a['date'], $b['date']));
+        return $result;
+    }
+
+    /**
      * Récupérer l'historique des prix (données de listing)
      */
     public function getListings(string $marketHashName, int $start = 0, int $count = 100): ?array {

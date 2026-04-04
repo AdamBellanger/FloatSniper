@@ -101,7 +101,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="flex flex-col items-center gap-4">
                 <div id="avatar-preview" class="w-24 h-24 rounded-full overflow-hidden border-2 border-accent/30 flex items-center justify-center bg-accent/10">
                     <?php if ($currentUser['avatar']): ?>
-                        <img src="/FloatSniper/public/uploads/avatars/<?= htmlspecialchars($currentUser['avatar']) ?>" alt="Avatar" class="w-full h-full object-cover">
+                        <img src="/public/uploads/avatars/<?= htmlspecialchars($currentUser['avatar']) ?>" alt="Avatar" class="w-full h-full object-cover">
                     <?php else: ?>
                         <span class="text-2xl font-bold text-accent"><?= strtoupper(substr($currentUser['username'], 0, 2)) ?></span>
                     <?php endif; ?>
@@ -434,7 +434,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <?= $limits['multi_marketplace'] ? '&middot; ' . __('multi_marketplace') : '' ?>
             </p>
         </div>
-        <a href="/FloatSniper/views/plans.php" class="btn-shine px-5 py-2.5 bg-accent hover:bg-accent-dark text-white text-sm font-medium rounded-lg transition-colors">
+        <a href="/views/plans.php" class="btn-shine px-5 py-2.5 bg-accent hover:bg-accent-dark text-white text-sm font-medium rounded-lg transition-colors">
             <?= __('change_plan') ?>
         </a>
     </div>
@@ -492,7 +492,7 @@ document.getElementById('avatar-input').addEventListener('change', async functio
     formData.append('avatar', file);
 
     try {
-        const res = await fetch('/FloatSniper/api/upload_avatar.php', { method: 'POST', body: formData });
+        const res = await fetch('/api/upload_avatar.php', { method: 'POST', body: formData });
         const data = await res.json();
 
         if (data.success) {
@@ -509,7 +509,7 @@ document.getElementById('avatar-input').addEventListener('change', async functio
 // Remove avatar
 async function removeAvatar() {
     try {
-        const res = await fetch('/FloatSniper/api/remove_avatar.php', { method: 'POST' });
+        const res = await fetch('/api/remove_avatar.php', { method: 'POST' });
         const data = await res.json();
 
         if (data.success) {
@@ -536,7 +536,7 @@ async function changePassword() {
     formData.append('confirm_password', confirm);
 
     try {
-        const res = await fetch('/FloatSniper/api/change_password.php', { method: 'POST', body: formData });
+        const res = await fetch('/api/change_password.php', { method: 'POST', body: formData });
         const data = await res.json();
         const status = document.getElementById('password-status');
         const statusText = document.getElementById('password-status-text');
@@ -573,7 +573,7 @@ async function changePassword() {
 // 2FA Setup
 async function setup2FA() {
     try {
-        const res = await fetch('/FloatSniper/api/totp_setup.php');
+        const res = await fetch('/api/totp_setup.php');
         const data = await res.json();
         if (data.secret) {
             document.getElementById('2fa-secret').textContent = data.secret;
@@ -596,7 +596,7 @@ async function verify2FA() {
     formData.append('code', code);
 
     try {
-        const res = await fetch('/FloatSniper/api/totp_setup.php', { method: 'POST', body: formData });
+        const res = await fetch('/api/totp_setup.php', { method: 'POST', body: formData });
         const data = await res.json();
 
         if (data.success) {
@@ -620,7 +620,7 @@ async function disable2FA() {
     formData.append('password', password);
 
     try {
-        const res = await fetch('/FloatSniper/api/totp_disable.php', { method: 'POST', body: formData });
+        const res = await fetch('/api/totp_disable.php', { method: 'POST', body: formData });
         const data = await res.json();
 
         if (data.success) {

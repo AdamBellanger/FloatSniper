@@ -36,11 +36,11 @@
     <!-- Header -->
     <nav class="border-b border-light-500/20 dark:border-dark-500/20 bg-light-800/80 dark:bg-dark-800/80 backdrop-blur-xl sticky top-0 z-50">
         <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-            <a href="/FloatSniper/" class="flex items-center gap-2">
+            <a href="/" class="flex items-center gap-2">
                 <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#6c5ce7" stroke-width="2" opacity="0.3"/><circle cx="20" cy="20" r="13" stroke="#6c5ce7" stroke-width="2" opacity="0.5"/><circle cx="20" cy="20" r="4" fill="#6c5ce7"/><line x1="20" y1="2" x2="20" y2="10" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/><line x1="20" y1="30" x2="20" y2="38" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="20" x2="10" y2="20" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/><line x1="30" y1="20" x2="38" y2="20" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/></svg>
                 <span class="text-lg font-extrabold text-gray-900 dark:text-white">Float</span><span class="text-lg font-extrabold text-accent">Sniper</span>
             </a>
-            <a href="/FloatSniper/" class="text-sm text-accent hover:text-accent-light transition-colors">&larr; <?= getLang() === 'fr' ? 'Retour' : 'Back' ?></a>
+            <a href="/" class="text-sm text-accent hover:text-accent-light transition-colors">&larr; <?= getLang() === 'fr' ? 'Retour' : 'Back' ?></a>
         </div>
     </nav>
 
@@ -56,7 +56,7 @@
             <section>
                 <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3">1. Responsable du Traitement</h2>
                 <p><strong>FloatSniper Corp</strong>, domiciliée au <strong>37 allée de la clairiere, Saint Martin du Vivier, 76160</strong>, France, est responsable du traitement des données personnelles collectées sur FloatSniper.</p>
-                <p class="mt-2">Contact : <strong>[EMAIL_ADDRESS]</strong></p>
+                <p class="mt-2">Contact : <strong>support@floatsniper.app</strong></p>
             </section>
 
             <section>
@@ -154,7 +154,7 @@
                         <span>Retrait du consentement</span>
                     </div>
                 </div>
-                <p class="mt-3">Pour exercer vos droits : <strong>contact@floatsniper.com</strong></p>
+                <p class="mt-3">Pour exercer vos droits : <strong>support@floatsniper.app</strong></p>
                 <p class="mt-1 text-gray-400">Vous pouvez également déposer une réclamation auprès de la <strong>CNIL</strong> (cnil.fr) si vous résidez en France.</p>
             </section>
 
@@ -180,7 +180,7 @@
             <section>
                 <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3">1. Data Controller</h2>
                 <p><strong>[Your company name]</strong>, located at <strong>[Address]</strong>, France, is responsible for the processing of personal data collected on FloatSniper.</p>
-                <p class="mt-2">Contact: <strong>contact@floatsniper.com</strong></p>
+                <p class="mt-2">Contact: <strong>support@floatsniper.app</strong></p>
             </section>
 
             <section>
@@ -278,7 +278,7 @@
                         <span>Withdraw consent</span>
                     </div>
                 </div>
-                <p class="mt-3">To exercise your rights: <strong>contact@floatsniper.com</strong></p>
+                <p class="mt-3">To exercise your rights: <strong>support@floatsniper.app</strong></p>
                 <p class="mt-1 text-gray-400">You may also file a complaint with the <strong>CNIL</strong> (cnil.fr) if you reside in France, or your local data protection authority.</p>
             </section>
 
@@ -298,8 +298,8 @@
 
         <!-- Back link -->
         <div class="mt-12 pt-8 border-t border-light-500/20 dark:border-dark-500/20 flex items-center justify-between">
-            <a href="/FloatSniper/" class="text-sm text-accent hover:text-accent-light transition-colors">&larr; <?= getLang() === 'fr' ? 'Retour à l\'accueil' : 'Back to home' ?></a>
-            <a href="/FloatSniper/views/legal/terms.php" class="text-sm text-gray-400 hover:text-accent transition-colors"><?= getLang() === 'fr' ? 'Conditions d\'utilisation' : 'Terms of Service' ?> &rarr;</a>
+            <a href="/" class="text-sm text-accent hover:text-accent-light transition-colors">&larr; <?= getLang() === 'fr' ? 'Retour à l\'accueil' : 'Back to home' ?></a>
+            <a href="/views/legal/terms.php" class="text-sm text-gray-400 hover:text-accent transition-colors"><?= getLang() === 'fr' ? 'Conditions d\'utilisation' : 'Terms of Service' ?> &rarr;</a>
         </div>
 
     </main>

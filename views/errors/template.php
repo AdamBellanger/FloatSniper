@@ -79,7 +79,7 @@
 
         <!-- Actions -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="/FloatSniper/" class="px-6 py-2.5 bg-accent hover:bg-accent-dark text-white text-sm font-medium rounded-xl transition-all hover:shadow-lg hover:shadow-accent/20">
+            <a href="/" class="px-6 py-2.5 bg-accent hover:bg-accent-dark text-white text-sm font-medium rounded-xl transition-all hover:shadow-lg hover:shadow-accent/20">
                 Go to Dashboard
             </a>
             <button onclick="history.back()" class="px-6 py-2.5 bg-light-700 dark:bg-dark-700 hover:bg-light-600 dark:hover:bg-dark-600 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-xl border border-light-500/30 dark:border-dark-500/30 transition-all">

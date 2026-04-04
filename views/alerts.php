@@ -162,6 +162,34 @@ require_once __DIR__ . '/../includes/header.php';
                 <p class="text-xs text-gray-400 dark:text-gray-500 mt-1.5"><?= $timeAgo ?></p>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
+                <?php
+                $marketplaceUrls = [
+                    'csfloat'   => 'https://csfloat.com/search?market_hash_name=' . rawurlencode($alert['market_hash_name']),
+                    'skinport'  => 'https://skinport.com/market?search=' . rawurlencode($alert['market_hash_name']),
+                    'dmarket'   => 'https://dmarket.com/ingame-items/item-list/csgo-skins?title=' . rawurlencode($alert['market_hash_name']),
+                    'waxpeer'   => 'https://waxpeer.com/csgo?search=' . rawurlencode($alert['market_hash_name']),
+                    'steam'     => 'https://steamcommunity.com/market/listings/730/' . rawurlencode($alert['market_hash_name']),
+                    'skinbaron' => 'https://skinbaron.de/en/csgo?str=' . rawurlencode($alert['market_hash_name']),
+                    'bitskins'  => 'https://bitskins.com/market/cs2?search=' . rawurlencode($alert['market_hash_name']),
+                ];
+                $marketplace = $alert['marketplace'];
+                // Fallback : extraire le marketplace depuis le message pour les anciennes alertes
+                if (!$marketplace && preg_match('/sur (\w+)$/i', $alert['message'], $m)) {
+                    $marketplace = strtolower($m[1]);
+                }
+                $marketplace = $marketplace ?: 'csfloat';
+                $viewUrl = $marketplaceUrls[$marketplace] ?? $marketplaceUrls['csfloat'];
+                $marketplaceName = ucfirst($marketplace === 'csfloat' ? 'CSFloat' : $marketplace);
+                ?>
+                <?php if ($alert['market_hash_name']): ?>
+                <a href="<?= $viewUrl ?>" target="_blank"
+                   class="p-1.5 rounded-lg hover:bg-light-600 dark:hover:bg-dark-500 transition-colors text-gray-400 hover:text-accent"
+                   title="<?= getLang() === 'fr' ? 'Voir sur ' . $marketplaceName : 'View on ' . $marketplaceName ?>">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                </a>
+                <?php endif; ?>
                 <?php if ($isUnread): ?>
                 <form method="POST">
                     <?= csrfField() ?>

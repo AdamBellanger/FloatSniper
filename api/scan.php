@@ -200,10 +200,10 @@ foreach ($watchlist as $item) {
                     }
 
                     $stmtAlert = $db->prepare("
-                        INSERT INTO alerts (user_id, deal_id, market_hash_name, alert_type, message, created_at)
-                        VALUES (:uid, :did, :name, 'deal', :msg, NOW())
+                        INSERT INTO alerts (user_id, deal_id, market_hash_name, alert_type, marketplace, message, created_at)
+                        VALUES (:uid, :did, :name, 'deal', :marketplace, :msg, NOW())
                     ");
-                    $stmtAlert->execute([':uid' => $userId, ':did' => $dealId, ':name' => $name, ':msg' => $message]);
+                    $stmtAlert->execute([':uid' => $userId, ':did' => $dealId, ':name' => $name, ':marketplace' => 'csfloat', ':msg' => $message]);
                     $results['alerts_created']++;
                     $itemResult['alert'] = true;
 
@@ -227,10 +227,10 @@ foreach ($watchlist as $item) {
         if ((int)$stmtCheck->fetchColumn() === 0) {
             $message = "{$name} est passé sous votre prix cible de \${$targetPrice} — actuellement à \${$bestMinPrice} sur " . ucfirst($bestSource);
             $stmtAlert = $db->prepare("
-                INSERT INTO alerts (user_id, market_hash_name, alert_type, message, created_at)
-                VALUES (:uid, :name, 'price_target', :msg, NOW())
+                INSERT INTO alerts (user_id, market_hash_name, alert_type, marketplace, message, created_at)
+                VALUES (:uid, :name, 'price_target', :marketplace, :msg, NOW())
             ");
-            $stmtAlert->execute([':uid' => $userId, ':name' => $name, ':msg' => $message]);
+            $stmtAlert->execute([':uid' => $userId, ':name' => $name, ':marketplace' => $bestSource, ':msg' => $message]);
             $results['alerts_created']++;
             $itemResult['alert'] = true;
 

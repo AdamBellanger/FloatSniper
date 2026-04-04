@@ -175,7 +175,15 @@
       "Bash(ls -la C:/xampp/htdocs/floatsniper-desktop/*.js)",
       "Bash(ls C:/xampp/htdocs/floatsniper-desktop2/*.cjs C:/xampp/htdocs/floatsniper-desktop2/*.js)",
       "Bash(node -e \"require\\('sharp'\\) && console.log\\('sharp ok'\\)\")",
-      "Bash(node -e \"const m = require\\('png-to-ico'\\); console.log\\(typeof m, Object.keys\\(m\\)\\)\")"
+      "Bash(node -e \"const m = require\\('png-to-ico'\\); console.log\\(typeof m, Object.keys\\(m\\)\\)\")",
+      "Bash(scp C:/xampp/htdocs/FloatSniper/views/plans.php root@178.104.44.164:/var/www/floatsniper/views/plans.php)",
+      "Bash(ssh root@178.104.44.164 'cd /var/www/floatsniper && php -r \":*)",
+      "Bash(scp C:/xampp/htdocs/FloatSniper/api/SkinportClient.php root@178.104.44.164:/var/www/floatsniper/api/SkinportClient.php)",
+      "Bash(ssh root@178.104.44.164 'php -r \":*)",
+      "Bash(/c/xampp/php/php.exe -r ':*)",
+      "Bash(ssh root@178.104.44.164 'php -r \"echo curl_version\\(\\)[\\\\\"version\\\\\"] . PHP_EOL; print_r\\(curl_version\\(\\)[\\\\\"protocols\\\\\"]\\);\" && curl --version | grep -i br')",
+      "Bash(ssh root@178.104.44.164 'cat /var/www/floatsniper/config/csfloat.php')",
+      "Bash(/c/xampp/mysql/bin/mysql.exe -u root saas_csfloat -e \"SHOW CREATE TABLE price_history\\\\G\")"
     ],
     "additionalDirectories": [
       "C:\\xampp\\htdocs\\floatsniper-promo",

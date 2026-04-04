@@ -84,7 +84,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <span class="absolute -bottom-0.5 -right-0.5"><?= RarityHelper::dot($skin['market_hash_name']) ?></span>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <a href="/FloatSniper/views/tracker.php?search=<?= urlencode($skin['market_hash_name']) ?>" class="text-xs font-medium text-gray-800 dark:text-gray-200 truncate block hover:text-accent transition-colors">
+                        <a href="/views/tracker.php?search=<?= urlencode($skin['market_hash_name']) ?>" class="text-xs font-medium text-gray-800 dark:text-gray-200 truncate block hover:text-accent transition-colors">
                             <?= htmlspecialchars($skin['market_hash_name']) ?>
                         </a>
                     </div>
@@ -124,7 +124,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <span class="absolute -bottom-0.5 -right-0.5"><?= RarityHelper::dot($skin['market_hash_name']) ?></span>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <a href="/FloatSniper/views/tracker.php?search=<?= urlencode($skin['market_hash_name']) ?>" class="text-xs font-medium text-gray-800 dark:text-gray-200 truncate block hover:text-accent transition-colors">
+                        <a href="/views/tracker.php?search=<?= urlencode($skin['market_hash_name']) ?>" class="text-xs font-medium text-gray-800 dark:text-gray-200 truncate block hover:text-accent transition-colors">
                             <?= htmlspecialchars($skin['market_hash_name']) ?>
                         </a>
                     </div>
@@ -173,7 +173,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?= SkinImageHelper::img($skin['market_hash_name'], '64x64', 'w-8 h-8 rounded-lg object-contain') ?>
                                     <span class="absolute -bottom-0.5 -right-0.5"><?= RarityHelper::dot($skin['market_hash_name']) ?></span>
                                 </div>
-                                <a href="/FloatSniper/views/tracker.php?search=<?= urlencode($skin['market_hash_name']) ?>" class="text-xs font-medium text-gray-800 dark:text-gray-200 hover:text-accent transition-colors truncate">
+                                <a href="/views/tracker.php?search=<?= urlencode($skin['market_hash_name']) ?>" class="text-xs font-medium text-gray-800 dark:text-gray-200 hover:text-accent transition-colors truncate">
                                     <?= htmlspecialchars($skin['market_hash_name']) ?>
                                 </a>
                             </div>

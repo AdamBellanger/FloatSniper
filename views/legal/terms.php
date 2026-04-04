@@ -36,11 +36,11 @@
     <!-- Header -->
     <nav class="border-b border-light-500/20 dark:border-dark-500/20 bg-light-800/80 dark:bg-dark-800/80 backdrop-blur-xl sticky top-0 z-50">
         <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-            <a href="/FloatSniper/" class="flex items-center gap-2">
+            <a href="/" class="flex items-center gap-2">
                 <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#6c5ce7" stroke-width="2" opacity="0.3"/><circle cx="20" cy="20" r="13" stroke="#6c5ce7" stroke-width="2" opacity="0.5"/><circle cx="20" cy="20" r="4" fill="#6c5ce7"/><line x1="20" y1="2" x2="20" y2="10" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/><line x1="20" y1="30" x2="20" y2="38" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="20" x2="10" y2="20" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/><line x1="30" y1="20" x2="38" y2="20" stroke="#6c5ce7" stroke-width="2" stroke-linecap="round"/></svg>
                 <span class="text-lg font-extrabold text-gray-900 dark:text-white">Float</span><span class="text-lg font-extrabold text-accent">Sniper</span>
             </a>
-            <a href="/FloatSniper/" class="text-sm text-accent hover:text-accent-light transition-colors">&larr; <?= getLang() === 'fr' ? 'Retour' : 'Back' ?></a>
+            <a href="/" class="text-sm text-accent hover:text-accent-light transition-colors">&larr; <?= getLang() === 'fr' ? 'Retour' : 'Back' ?></a>
         </div>
     </nav>
 
@@ -58,7 +58,7 @@
                 <p>Le site <strong>FloatSniper</strong> (ci-après « le Site ») est édité par <strong>FloatSniper Corp</strong>, domiciliée au <strong>Sur demande</strong>, France.</p>
                 <ul class="list-disc list-inside mt-2 space-y-1 text-gray-500 dark:text-gray-400">
                     <li>SIRET : <strong>[Votre numéro SIRET]</strong></li>
-                    <li>Email : <strong>[EMAIL_ADDRESS]</strong></li>
+                    <li>Email : <strong>support@floatsniper.app</strong></li>
                     <li>Directeur de la publication : <strong>Adam Bellanger</strong></li>
                     <li>Hébergeur : <strong>[Nom et adresse de l'hébergeur]</strong></li>
                 </ul>
@@ -172,7 +172,7 @@
                 <p>The website <strong>FloatSniper</strong> (hereinafter "the Site") is published by <strong>[Your company name]</strong>, located at <strong>[Address]</strong>, France.</p>
                 <ul class="list-disc list-inside mt-2 space-y-1 text-gray-500 dark:text-gray-400">
                     <li>SIRET: <strong>[Your SIRET number]</strong></li>
-                    <li>Email: <strong>contact@floatsniper.com</strong></li>
+                    <li>Email: <strong>support@floatsniper.app</strong></li>
                     <li>Publication director: <strong>[Your name]</strong></li>
                     <li>Hosting provider: <strong>[Name and address of host]</strong></li>
                 </ul>
@@ -278,8 +278,8 @@
 
         <!-- Back link -->
         <div class="mt-12 pt-8 border-t border-light-500/20 dark:border-dark-500/20 flex items-center justify-between">
-            <a href="/FloatSniper/" class="text-sm text-accent hover:text-accent-light transition-colors">&larr; <?= getLang() === 'fr' ? 'Retour à l\'accueil' : 'Back to home' ?></a>
-            <a href="/FloatSniper/views/legal/privacy.php" class="text-sm text-gray-400 hover:text-accent transition-colors"><?= getLang() === 'fr' ? 'Politique de confidentialité' : 'Privacy Policy' ?> &rarr;</a>
+            <a href="/" class="text-sm text-accent hover:text-accent-light transition-colors">&larr; <?= getLang() === 'fr' ? 'Retour à l\'accueil' : 'Back to home' ?></a>
+            <a href="/views/legal/privacy.php" class="text-sm text-gray-400 hover:text-accent transition-colors"><?= getLang() === 'fr' ? 'Politique de confidentialité' : 'Privacy Policy' ?> &rarr;</a>
         </div>
 
     </main>

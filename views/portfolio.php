@@ -115,7 +115,7 @@ require_once __DIR__ . '/../includes/header.php';
             </button>
         </form>
         <?php if ($lastUpdate): ?>
-            <span class="text-xs text-gray-400"><?= __('portfolio_last_update') ?>: <?= date('H:i d/m', strtotime($lastUpdate)) ?></span>
+            <span class="text-xs text-gray-400"><?= __('portfolio_last_update') ?>: <time id="last-sync-time" datetime="<?= date('c', strtotime($lastUpdate)) ?>"></time></span>
         <?php endif; ?>
     </div>
     <div class="flex items-center gap-2">
@@ -137,7 +137,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <?php else: ?>
 
-<?php if (count($snapshots) >= 2): ?>
+<?php if (count($snapshots) >= 1): ?>
 <!-- Value Over Time Chart -->
 <div data-animate class="bg-light-800 dark:bg-dark-700 border border-light-500/30 dark:border-dark-500/30 rounded-xl mb-6">
     <div class="flex items-center justify-between p-5 border-b border-light-500/30 dark:border-dark-500/30">
@@ -150,11 +150,13 @@ require_once __DIR__ . '/../includes/header.php';
         <?php
             $firstVal = (float)$snapshots[0]['total_value'];
             $lastVal = (float)end($snapshots)['total_value'];
-            $change = $firstVal > 0 ? round((($lastVal - $firstVal) / $firstVal) * 100, 1) : 0;
+            $change = ($firstVal > 0 && count($snapshots) >= 2) ? round((($lastVal - $firstVal) / $firstVal) * 100, 1) : 0;
         ?>
+        <?php if (count($snapshots) >= 2): ?>
         <span class="text-xs font-semibold <?= $change >= 0 ? 'text-success' : 'text-danger' ?>">
             <?= $change >= 0 ? '+' : '' ?><?= $change ?>%
         </span>
+        <?php endif; ?>
     </div>
     <div class="p-5">
         <canvas id="valueChart" height="180"></canvas>
@@ -245,6 +247,13 @@ require_once __DIR__ . '/../includes/header.php';
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
 
 <script>
+// Afficher l'heure de sync en timezone locale
+const syncEl = document.getElementById('last-sync-time');
+if (syncEl) {
+    const d = new Date(syncEl.getAttribute('datetime'));
+    syncEl.textContent = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ' ' + d.toLocaleDateString([], {day:'2-digit', month:'2-digit'});
+}
+
 // Refresh via AJAX
 document.getElementById('refresh-form')?.addEventListener('submit', function(e) {
     e.preventDefault();
@@ -268,6 +277,22 @@ document.getElementById('refresh-form')?.addEventListener('submit', function(e) 
             btn.disabled = false;
             icon.classList.remove('animate-spin');
             text.textContent = '<?= __("portfolio_refresh") ?>';
+        } else if (data.pricing === 'background') {
+            // Inventaire synced, prix en cours en arrière-plan
+            // Afficher un message et recharger après 30s quand les prix sont prêts
+            text.textContent = '<?= getLang() === "fr" ? "Calcul des prix..." : "Pricing..." ?>';
+            icon.classList.remove('animate-spin');
+            let remaining = 30;
+            const interval = setInterval(() => {
+                remaining--;
+                text.textContent = (remaining > 0)
+                    ? '<?= getLang() === "fr" ? "Mise à jour dans" : "Updating in" ?> ' + remaining + 's'
+                    : '<?= getLang() === "fr" ? "Chargement..." : "Loading..." ?>';
+                if (remaining <= 0) {
+                    clearInterval(interval);
+                    window.location.reload();
+                }
+            }, 1000);
         } else {
             window.location.reload();
         }
@@ -288,7 +313,7 @@ document.getElementById('inventory-search')?.addEventListener('input', function(
     });
 });
 
-<?php if (count($snapshots) >= 2): ?>
+<?php if (count($snapshots) >= 1): ?>
 // Value history chart
 const ctx = document.getElementById('valueChart')?.getContext('2d');
 if (ctx) {

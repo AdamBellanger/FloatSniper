@@ -31,10 +31,9 @@ class SkinportClient {
             CURLOPT_URL => $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_TIMEOUT => 10,
+            CURLOPT_TIMEOUT => 20,
             CURLOPT_USERAGENT => 'FloatSniper/1.0',
-            // Do NOT set CURLOPT_ENCODING — it would override our Accept-Encoding header
-            // On Linux with brotli-capable libcurl, we handle it manually below
+            CURLOPT_ENCODING => '', // Let libcurl handle decompression (gzip/deflate)
         ]);
 
         $response = curl_exec($ch);

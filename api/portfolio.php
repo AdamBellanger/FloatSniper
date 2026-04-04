@@ -51,10 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'refresh') {
         }
     }
 
+    // Étape 1 : fetch inventaire uniquement (sans prix, rapide)
     $inventory = new SteamInventory($steamId);
-    $portfolio = $inventory->getPortfolio($currency);
+    $rawItems = $inventory->fetchInventory();
+    $items = $inventory->groupItems($rawItems);
 
-    if (empty($portfolio['items'])) {
+    if (empty($items)) {
         echo json_encode(['error' => 'Could not fetch inventory. Profile may be private.']);
         exit;
     }
@@ -63,43 +65,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'refresh') {
     $stmt = $db->prepare("DELETE FROM user_inventory WHERE user_id = :uid");
     $stmt->execute([':uid' => $userId]);
 
-    // Insert new items
+    // Insert items sans prix pour l'instant
     $insertStmt = $db->prepare("
         INSERT INTO user_inventory (user_id, market_hash_name, quantity, asset_id, icon_url, tradable, unit_price, price_source, total_value)
-        VALUES (:uid, :name, :qty, :asset, :icon, :tradable, :price, :source, :total)
+        VALUES (:uid, :name, :qty, :asset, :icon, :tradable, NULL, NULL, NULL)
     ");
 
-    foreach ($portfolio['items'] as $item) {
+    $itemNames = [];
+    foreach ($items as $item) {
         $firstAsset = $item['asset_ids'][0] ?? null;
         $insertStmt->execute([
-            ':uid' => $userId,
-            ':name' => $item['market_hash_name'],
-            ':qty' => $item['quantity'],
-            ':asset' => $firstAsset,
-            ':icon' => $item['icon_url'],
-            ':tradable' => $item['tradable'],
-            ':price' => $item['unit_price'],
-            ':source' => $item['price_source'],
-            ':total' => $item['total_value'],
+            ':uid'     => $userId,
+            ':name'    => $item['market_hash_name'],
+            ':qty'     => $item['quantity'],
+            ':asset'   => $firstAsset,
+            ':icon'    => $item['icon_url'],
+            ':tradable'=> $item['tradable'],
         ]);
+        $itemNames[] = $item['market_hash_name'];
     }
 
-    // Save snapshot for chart
+    // Save snapshot sans valeur pour l'instant
     $stmt = $db->prepare("
         INSERT INTO portfolio_snapshots (user_id, total_value, item_count)
-        VALUES (:uid, :total, :count)
+        VALUES (:uid, 0, :count)
     ");
-    $stmt->execute([
-        ':uid' => $userId,
-        ':total' => $portfolio['total_value'],
-        ':count' => $portfolio['item_count'],
-    ]);
+    $stmt->execute([':uid' => $userId, ':count' => count($items)]);
+
+    // Étape 2 : lancer le pricing en arrière-plan
+    $scriptPath = __DIR__ . '/../scripts/price_portfolio.php';
+    $logPath = sys_get_temp_dir() . '/portfolio_price_' . $userId . '.log';
+    $cmd = '/usr/bin/php ' . escapeshellarg($scriptPath) . ' ' . (int)$userId . ' > ' . escapeshellarg($logPath) . ' 2>&1 &';
+    exec($cmd);
 
     echo json_encode([
-        'success' => true,
-        'total_value' => $portfolio['total_value'],
-        'item_count' => $portfolio['item_count'],
-        'unique_count' => $portfolio['unique_count'],
+        'success'      => true,
+        'pricing'      => 'background',
+        'item_count'   => count($items),
+        'unique_count' => count(array_unique($itemNames)),
     ]);
     exit;
 }

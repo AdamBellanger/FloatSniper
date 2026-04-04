@@ -10,7 +10,7 @@ $limits = getUserLimits();
 $userPlan = currentUser()['plan'] ?? 'free';
 
 // Marketplaces disponibles selon le plan
-$premiumMarkets = ['skinbaron', 'bitskins', 'buff'];
+$premiumMarkets = ['skinbaron', 'bitskins'];
 $availableMarkets = array_keys(PriceComparator::getMarketplaceConfig());
 if (!($limits['premium_marketplaces'] ?? false)) {
     $availableMarkets = array_diff($availableMarkets, $premiumMarkets);
@@ -66,71 +66,159 @@ document.querySelector('form[method="GET"]').addEventListener('submit', function
     <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9l4-5h10l4 5-9 13L3 9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9h18M8 4l-1 5 5 13M16 4l1 5-5 13"/></svg>
     <p class="text-xs text-amber-400">
         <?= getLang() === 'fr'
-            ? 'SkinBaron, BitSkins et Buff Market sont réservés aux abonnés <strong>Premium</strong>.'
-            : 'SkinBaron, BitSkins and Buff Market are available for <strong>Premium</strong> subscribers only.' ?>
-        <a href="/FloatSniper/views/plans.php" class="underline ml-1"><?= getLang() === 'fr' ? 'Voir les plans' : 'View plans' ?></a>
+            ? 'SkinBaron et BitSkins sont réservés aux abonnés <strong>Premium</strong>.'
+            : 'SkinBaron and BitSkins are available for <strong>Premium</strong> subscribers only.' ?>
+        <a href="/views/plans.php" class="underline ml-1"><?= getLang() === 'fr' ? 'Voir les plans' : 'View plans' ?></a>
     </p>
 </div>
 <?php endif; ?>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+<?php
+$marketCount = count($availableMarkets);
+?>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <?php
-    foreach ($availableMarkets as $source):
+    $marketKeys = array_values($availableMarkets);
+    foreach ($marketKeys as $i => $source):
         $data = $comparison['prices'][$source] ?? null;
         $config = $sourceConfig[$source];
         $isBest = ($comparison['best_source'] === $source);
     ?>
-    <div data-animate class="bg-light-800 dark:bg-dark-700 border <?= $isBest ? 'border-accent' : 'border-light-500/30 dark:border-dark-500/30' ?> rounded-xl p-5 relative">
+    <div data-animate class="bg-light-800 dark:bg-dark-700 border <?= $isBest ? 'border-accent' : 'border-light-500/30 dark:border-dark-500/30' ?> rounded-xl p-5 relative flex flex-col min-h-[170px]">
         <?php if ($isBest): ?>
             <div class="absolute -top-2.5 left-4 px-2 py-0.5 bg-accent text-white text-[10px] font-bold rounded uppercase"><?= __('best_price') ?></div>
         <?php endif; ?>
 
+        <!-- Header -->
         <div class="flex items-center gap-2 mb-4">
-            <span class="w-2.5 h-2.5 rounded-full bg-<?= $config['color'] ?>"></span>
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white"><?= $config['name'] ?></h3>
-            <span class="ml-auto text-[10px] text-gray-400 bg-light-600 dark:bg-dark-500 px-1.5 py-0.5 rounded"><?= __('fee') ?> <?= $config['fee'] ?></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-<?= $config['color'] ?> flex-shrink-0"></span>
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white truncate"><?= $config['name'] ?></h3>
+            <span class="ml-auto text-[10px] text-gray-400 bg-light-600 dark:bg-dark-500 px-1.5 py-0.5 rounded flex-shrink-0"><?= __('fee') ?> <?= $config['fee'] ?></span>
         </div>
 
         <?php if ($data): ?>
-            <div class="space-y-3">
-                <div>
-                    <span class="text-xs text-gray-400 dark:text-gray-500"><?= __('min_price_label') ?></span>
-                    <p class="text-2xl font-bold <?= $isBest ? 'text-accent' : 'text-gray-900 dark:text-white' ?>">
-                        <?= formatSkinPrice($data['min_price'] ?? 0) ?>
-                    </p>
-                </div>
-                <div class="flex justify-between">
+            <!-- Prix -->
+            <div class="flex-1 flex flex-col justify-between">
+                <div class="space-y-3">
                     <div>
-                        <span class="text-[10px] text-gray-400 dark:text-gray-500"><?= __('avg_price_label') ?></span>
-                        <p class="text-sm font-medium text-gray-600 dark:text-gray-300"><?= formatSkinPrice($data['avg_price'] ?? 0) ?></p>
+                        <span class="text-xs text-gray-400 dark:text-gray-500"><?= __('min_price_label') ?></span>
+                        <p class="text-2xl font-bold <?= $isBest ? 'text-accent' : 'text-gray-900 dark:text-white' ?> leading-tight">
+                            <?= formatSkinPrice($data['min_price'] ?? 0) ?>
+                        </p>
                     </div>
-                    <div class="text-right">
-                        <span class="text-[10px] text-gray-400 dark:text-gray-500"><?= __('listings') ?></span>
-                        <p class="text-sm font-medium text-gray-600 dark:text-gray-300"><?= $data['listings'] ?></p>
+                    <?php $realCost = $data['min_price'] ? round($data['min_price'] * (1 + $data['fee'] / 100), 2) : null; ?>
+                    <div>
+                        <span class="text-[10px] text-gray-400 dark:text-gray-500"><?= getLang() === 'fr' ? 'Prix après taxe' : 'After fee' ?></span>
+                        <p class="text-sm font-medium text-warning"><?= $realCost ? formatSkinPrice($realCost) : '—' ?></p>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <span class="text-[10px] text-gray-400 dark:text-gray-500"><?= __('avg_price_label') ?></span>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-300"><?= formatSkinPrice($data['avg_price'] ?? 0) ?></p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-gray-400 dark:text-gray-500"><?= __('listings') ?></span>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-300"><?= $data['listings'] ?></p>
+                        </div>
                     </div>
                 </div>
                 <a href="<?= $data['url'] ?>" target="_blank"
-                   class="block w-full text-center py-2 bg-<?= $config['color'] ?>/10 hover:bg-<?= $config['color'] ?>/20 text-<?= $config['color'] ?> text-xs font-medium rounded-lg transition-colors">
+                   class="mt-4 block w-full text-center py-2 bg-<?= $config['color'] ?>/10 hover:bg-<?= $config['color'] ?>/20 text-<?= $config['color'] ?> text-xs font-medium rounded-lg transition-colors">
                     <?= __('view_on') ?> <?= $config['name'] ?>
                 </a>
             </div>
         <?php else: ?>
-            <div class="py-8 text-center space-y-2">
-                <?php if (in_array($source, ['skinbaron', 'bitskins', 'buff'])): ?>
+            <!-- Pas de données -->
+            <div class="flex-1 flex flex-col items-center justify-center text-center gap-2">
+                <?php if (in_array($source, ['skinbaron', 'bitskins'])): ?>
+                    <svg class="w-6 h-6 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                     <p class="text-xs text-gray-400 dark:text-gray-500"><?= getLang() === 'fr' ? 'Clé API requise' : 'API key required' ?></p>
                     <?php if ($search !== ''): ?>
-                    <a href="<?= ($config['url'])($search) ?>" target="_blank" class="text-[10px] text-<?= $config['color'] ?> hover:underline inline-block">
+                    <a href="<?= ($config['url'])($search) ?>" target="_blank" class="text-[10px] text-<?= $config['color'] ?> hover:underline">
                         <?= getLang() === 'fr' ? 'Voir sur ' : 'View on ' ?><?= $config['name'] ?> →
                     </a>
                     <?php endif; ?>
                 <?php else: ?>
+                    <svg class="w-6 h-6 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
                     <p class="text-xs text-gray-400 dark:text-gray-500"><?= __('no_data_available') ?></p>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
     </div>
     <?php endforeach; ?>
+
+    <!-- Carte graphique Chart.js — 8ème carte, même taille que les autres -->
+    <?php
+    $chartLabels = [];
+    $chartPrices = [];
+    $chartColors = [];
+    $colorMap = [
+        'accent' => '#6c5ce7', 'orange-400' => '#fb923c', 'green-400' => '#4ade80',
+        'cyan-400' => '#22d3ee', 'blue-400' => '#60a5fa', 'emerald-400' => '#34d399',
+        'violet-400' => '#a78bfa', 'yellow-400' => '#facc15',
+    ];
+    foreach ($availableMarkets as $source) {
+        $d = $comparison['prices'][$source] ?? null;
+        if (!$d || !$d['min_price']) continue;
+        $cfg = $sourceConfig[$source];
+        $chartLabels[] = $cfg['name'];
+        $chartPrices[] = $d['min_price'];
+        $chartColors[] = $colorMap[$cfg['color']] ?? '#6c5ce7';
+    }
+    ?>
+    <div data-animate class="bg-light-800 dark:bg-dark-700 border border-light-500/30 dark:border-dark-500/30 rounded-xl p-5 flex flex-col">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+            <?= getLang() === 'fr' ? 'Vue d\'ensemble' : 'Price overview' ?>
+        </h3>
+        <div class="flex-1 min-h-0">
+            <canvas id="compareChart"></canvas>
+        </div>
+    </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    const labels = <?= json_encode($chartLabels) ?>;
+    const prices = <?= json_encode($chartPrices) ?>;
+    const colors = <?= json_encode($chartColors) ?>;
+    const ctx = document.getElementById('compareChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: '<?= getLang() === 'fr' ? 'Prix min' : 'Min price' ?>',
+                data: prices,
+                borderColor: '#6c5ce7',
+                backgroundColor: 'rgba(108,92,231,0.08)',
+                pointBackgroundColor: colors,
+                pointBorderColor: colors,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: c => '$' + c.parsed.y.toFixed(2)
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6b7280', font: { size: 9 } } },
+                y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6b7280', font: { size: 9 }, callback: v => '$' + v } }
+            }
+        }
+    });
+})();
+</script>
 
 <!-- Tableau comparatif détaillé -->
 <div data-animate class="bg-light-800 dark:bg-dark-700 border border-light-500/30 dark:border-dark-500/30 rounded-xl">

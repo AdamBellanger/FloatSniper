@@ -6,7 +6,7 @@ class SkinImageHelper {
     private const CACHE_FILE = __DIR__ . '/../cache/skin_icons.json';
     private const SKINS_DIR = __DIR__ . '/../assets/skins';
     private const SKINS_INDEX = __DIR__ . '/../assets/skins/index.json';
-    private const SKINS_WEB_PATH = '/FloatSniper/assets/skins/';
+    private const SKINS_WEB_PATH = '/assets/skins/';
 
     private static ?array $cache = null;
     private static ?array $localIndex = null;

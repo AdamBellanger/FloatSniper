@@ -21,6 +21,7 @@ class SkinBaronClient {
             CURLOPT_HTTPHEADER => [
                 'Content-Type: application/json',
                 'Accept: application/json',
+                'x-requested-with: XMLHttpRequest',
             ],
             CURLOPT_TIMEOUT => 15,
             CURLOPT_USERAGENT => 'FloatSniper/1.0',

@@ -18,7 +18,6 @@ require_once __DIR__ . '/WaxpeerClient.php';
 require_once __DIR__ . '/SteamMarketClient.php';
 require_once __DIR__ . '/SkinBaronClient.php';
 require_once __DIR__ . '/BitSkinsClient.php';
-require_once __DIR__ . '/BuffMarketClient.php';
 require_once __DIR__ . '/SkinImageHelper.php';
 
 class MultiScanner {
@@ -36,7 +35,6 @@ class MultiScanner {
     private ?SteamMarketClient $steam = null;
     private ?SkinBaronClient $skinbaron = null;
     private ?BitSkinsClient $bitskins = null;
-    private ?BuffMarketClient $buff = null;
 
     /**
      * @param PDO $db
@@ -61,8 +59,8 @@ class MultiScanner {
         if ($plan === 'pro') {
             return ['csfloat', 'skinport', 'dmarket', 'waxpeer', 'steam'];
         }
-        // premium gets all marketplaces including SkinBaron, BitSkins, Buff
-        return ['csfloat', 'skinport', 'dmarket', 'waxpeer', 'steam', 'skinbaron', 'bitskins', 'buff'];
+        // premium gets all marketplaces including SkinBaron, BitSkins
+        return ['csfloat', 'skinport', 'dmarket', 'waxpeer', 'steam', 'skinbaron', 'bitskins'];
     }
 
     /**
@@ -266,19 +264,6 @@ class MultiScanner {
             case 'bitskins':
                 if (!$this->bitskins) $this->bitskins = new BitSkinsClient();
                 $data = $this->bitskins->getItemPrice($skinName);
-                if (!$data || $data['min_price'] === null) return null;
-
-                return [
-                    'min_price' => (float)$data['min_price'],
-                    'avg_price' => (float)$data['avg_price'],
-                    'max_price' => (float)$data['avg_price'],
-                    'total_listings' => (int)$data['quantity'],
-                    'from_cache' => false,
-                ];
-
-            case 'buff':
-                if (!$this->buff) $this->buff = new BuffMarketClient();
-                $data = $this->buff->getItemPrice($skinName);
                 if (!$data || $data['min_price'] === null) return null;
 
                 return [

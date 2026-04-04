@@ -97,5 +97,5 @@ $_SESSION['avatar_updated'] = true;
 echo json_encode([
     'success' => true,
     'avatar' => $filename,
-    'url' => '/FloatSniper/public/uploads/avatars/' . $filename,
+    'url' => '/public/uploads/avatars/' . $filename,
 ]);

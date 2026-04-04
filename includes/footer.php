@@ -101,8 +101,8 @@
                 if (!this.enabled) return;
                 const notif = new Notification(title, {
                     body: body,
-                    icon: icon || '/FloatSniper/public/favicon.png',
-                    badge: '/FloatSniper/public/favicon.png',
+                    icon: icon || '/public/favicon.png',
+                    badge: '/public/favicon.png',
                     tag: 'floatsniper-' + Date.now(),
                     requireInteraction: true,
                 });
@@ -118,7 +118,7 @@
                     levelEmoji + ' ' + level.charAt(0).toUpperCase() + level.slice(1) + ' Deal!',
                     skinName + ' — $' + price + ' (-' + discount + '%)',
                     null,
-                    '/FloatSniper/views/deals.php'
+                    '/views/deals.php'
                 );
             },
 
@@ -127,7 +127,7 @@
                     '🎯 Price Target Reached!',
                     skinName + ' dropped to $' + price + ' (target: $' + target + ')',
                     null,
-                    '/FloatSniper/views/watchlist.php'
+                    '/views/watchlist.php'
                 );
             }
         };
@@ -138,14 +138,14 @@
             let pendingTimer = null;
 
             const shortcuts = {
-                'd': '/FloatSniper/',
-                't': '/FloatSniper/views/tracker.php',
-                's': '/FloatSniper/views/deals.php',
-                'a': '/FloatSniper/views/alerts.php',
-                'w': '/FloatSniper/views/watchlist.php',
-                'c': '/FloatSniper/views/compare.php',
-                'r': '/FloatSniper/views/trending.php',
-                'e': '/FloatSniper/views/settings.php',
+                'd': '/',
+                't': '/views/tracker.php',
+                's': '/views/deals.php',
+                'a': '/views/alerts.php',
+                'w': '/views/watchlist.php',
+                'c': '/views/compare.php',
+                'r': '/views/trending.php',
+                'e': '/views/settings.php',
             };
 
             document.addEventListener('keydown', function(e) {
@@ -293,7 +293,7 @@
                 dropdown.classList.remove('hidden');
                 // Lazy-load images
                 dropdown.querySelectorAll('.ac-skin-img[data-skin]').forEach(img => {
-                    fetch('/FloatSniper/api/skin_image.php?name=' + encodeURIComponent(img.dataset.skin))
+                    fetch('/api/skin_image.php?name=' + encodeURIComponent(img.dataset.skin))
                         .then(r => r.json())
                         .then(d => { if (d.url) img.src = d.url; else img.style.display = 'none'; })
                         .catch(() => img.style.display = 'none');
@@ -303,7 +303,7 @@
             function doSearch() {
                 const q = input.value.trim();
                 if (q.length < 2) { dropdown.classList.add('hidden'); return; }
-                let url = '/FloatSniper/api/search_skins.php?q=' + encodeURIComponent(q);
+                let url = '/api/search_skins.php?q=' + encodeURIComponent(q);
                 if (activeCategory) url += '&cat=' + activeCategory;
                 fetch(url)
                     .then(r => r.json())
@@ -376,7 +376,7 @@
             dropdownId: 'global-search-dropdown',
             containerId: 'global-search',
             onSelect: function(name) {
-                window.location.href = '/FloatSniper/views/tracker.php?search=' + encodeURIComponent(name);
+                window.location.href = '/views/tracker.php?search=' + encodeURIComponent(name);
             }
         });
     </script>

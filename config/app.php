@@ -49,7 +49,7 @@ define('PLAN_LIMITS', [
         'scan_interval' => 15,       // 15 sec
         'float_filter' => true,
         'multi_marketplace' => true,
-        'premium_marketplaces' => true, // SkinBaron, BitSkins, Buff163
+        'premium_marketplaces' => true, // SkinBaron, BitSkins
         'alert_discord' => true,
     ],
 ]);

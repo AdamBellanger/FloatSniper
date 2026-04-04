@@ -5,7 +5,7 @@ requireAuth();
 // Check admin BEFORE any HTML output
 $currentUser = currentUser();
 if (empty($currentUser['is_admin'])) {
-    header('Location: /FloatSniper/');
+    header('Location: /');
     exit;
 }
 
@@ -324,7 +324,7 @@ async function changePlan(userId) {
         formData.append('plan', newPlan);
         formData.append('csrf_token', csrfToken);
 
-        const res = await fetch('/FloatSniper/api/admin_actions.php', {
+        const res = await fetch('/api/admin_actions.php', {
             method: 'POST',
             body: formData
         });

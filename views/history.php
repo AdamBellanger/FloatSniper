@@ -260,7 +260,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <td class="px-5 py-3 text-center">
                             <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-light-600 dark:bg-dark-500 text-gray-500 dark:text-gray-400 capitalize"><?= htmlspecialchars($h['source']) ?></span>
                         </td>
-                        <td class="px-5 py-3 text-right text-xs text-gray-400"><?= date('d/m/Y H:i', strtotime($h['bought_at'])) ?></td>
+                        <td class="px-5 py-3 text-right text-xs text-gray-400"><time class="local-time" datetime="<?= date('c', strtotime($h['bought_at'])) ?>"></time></td>
                     </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -271,6 +271,11 @@ require_once __DIR__ . '/../includes/header.php';
 
 <?php if (!empty($history)): ?>
 <script>
+document.querySelectorAll('time.local-time').forEach(el => {
+    const d = new Date(el.getAttribute('datetime'));
+    el.textContent = d.toLocaleDateString([], {day:'2-digit', month:'2-digit', year:'numeric'}) + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+});
+
 document.addEventListener('DOMContentLoaded', function() {
     const isDark = document.documentElement.classList.contains('dark');
     const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';

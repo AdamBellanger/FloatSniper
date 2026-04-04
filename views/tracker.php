@@ -15,45 +15,47 @@ $stats = ['avg' => null, 'min' => null, 'max' => null, 'listings' => null, 'tren
 $liveData = null;
 
 if ($search !== '') {
-    // 1. Toujours fetcher les prix live depuis CSFloat pour cette recherche
-    require_once __DIR__ . '/../config/csfloat.php';
-    require_once __DIR__ . '/../api/CsfloatClient.php';
-    require_once __DIR__ . '/../api/SkinImageHelper.php';
-    $client = new CsfloatClient();
-    $listings = $client->searchListings($search, sort: 'lowest_price', limit: 50);
+    // 1. Fetch prix live depuis Skinport (1 appel API pour tout, cache 2h)
+    require_once __DIR__ . '/../api/SkinportClient.php';
+    $skinport = new SkinportClient();
+    $spItem = $skinport->getItemPrice($search, 'USD');
 
-    if ($listings && !empty($listings['data'])) {
-        SkinImageHelper::saveFromListings($listings['data']);
-        $prices = array_map(fn($l) => $l['price'] / 100, $listings['data']);
-        $avgPrice = round(array_sum($prices) / count($prices), 2);
-        $minPrice = round(min($prices), 2);
-        $maxPrice = round(max($prices), 2);
-        $totalListings = count($prices);
+    if ($spItem && $spItem['min_price']) {
+        $minPrice       = round((float)$spItem['min_price'], 2);
+        $avgPrice       = round((float)($spItem['suggested_price'] ?? $minPrice), 2);
+        $maxPrice       = round((float)($spItem['max_price'] ?? $avgPrice), 2);
+        $totalListings  = (int)($spItem['quantity'] ?? 0);
 
         $liveData = [
-            'avg_price' => $avgPrice,
-            'min_price' => $minPrice,
-            'max_price' => $maxPrice,
+            'avg_price'      => $avgPrice,
+            'min_price'      => $minPrice,
+            'max_price'      => $maxPrice,
             'total_listings' => $totalListings,
         ];
 
-        // Sauvegarder le snapshot dans price_history
-        $stmtInsert = $db->prepare("
-            INSERT INTO price_history (market_hash_name, avg_price, min_price, max_price, total_listings, tracked_at)
-            VALUES (:name, :avg, :min, :max, :total, NOW())
+        // Sauvegarder uniquement si le dernier snapshot date de + d'1h
+        $stmtLast = $db->prepare("
+            SELECT COUNT(*) FROM price_history
+            WHERE market_hash_name = :name AND tracked_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)
         ");
-        $stmtInsert->execute([
-            ':name' => $search,
-            ':avg' => $avgPrice,
-            ':min' => $minPrice,
-            ':max' => $maxPrice,
-            ':total' => $totalListings,
-        ]);
+        $stmtLast->execute([':name' => $search]);
+        if ((int)$stmtLast->fetchColumn() === 0) {
+            $db->prepare("
+                INSERT INTO price_history (market_hash_name, avg_price, min_price, max_price, total_listings, tracked_at)
+                VALUES (:name, :avg, :min, :max, :total, NOW())
+            ")->execute([
+                ':name'  => $search,
+                ':avg'   => $avgPrice,
+                ':min'   => $minPrice,
+                ':max'   => $maxPrice,
+                ':total' => $totalListings,
+            ]);
+        }
 
         // Stats live
-        $stats['avg'] = $avgPrice;
-        $stats['min'] = $minPrice;
-        $stats['max'] = $maxPrice;
+        $stats['avg']      = $avgPrice;
+        $stats['min']      = $minPrice;
+        $stats['max']      = $maxPrice;
         $stats['listings'] = $totalListings;
     }
 
@@ -84,7 +86,7 @@ $chartAvg = [];
 $chartMin = [];
 $chartMax = [];
 foreach ($history as $h) {
-    $chartLabels[] = date('d/m H:i', strtotime($h['tracked_at']));
+    $chartLabels[] = date('c', strtotime($h['tracked_at'])); // ISO UTC → JS convertit en local
     $chartAvg[] = (float)$h['avg_price'];
     $chartMin[] = (float)$h['min_price'];
     $chartMax[] = (float)$h['max_price'];
@@ -219,7 +221,7 @@ require_once __DIR__ . '/../includes/header.php';
                     }
                 ?>
                 <tr class="border-b border-light-500/20 dark:border-dark-500/20 hover:bg-light-700/30 dark:hover:bg-dark-600/20 transition-colors">
-                    <td class="px-5 py-3 text-gray-700 dark:text-gray-300"><?= date('d/m/Y H:i', strtotime($h['tracked_at'])) ?></td>
+                    <td class="px-5 py-3 text-gray-700 dark:text-gray-300"><time class="local-time" datetime="<?= date('c', strtotime($h['tracked_at'])) ?>"></time></td>
                     <td class="px-5 py-3 font-semibold text-gray-900 dark:text-white"><?= formatSkinPrice($h['avg_price']) ?></td>
                     <td class="px-5 py-3 text-success"><?= formatSkinPrice($h['min_price']) ?></td>
                     <td class="px-5 py-3 text-danger"><?= formatSkinPrice($h['max_price']) ?></td>
@@ -264,11 +266,23 @@ const chartMin = <?= json_encode($chartMin) ?>.map(v => v !== null ? +(v * convF
 const chartMax = <?= json_encode($chartMax) ?>.map(v => v !== null ? +(v * convFactor).toFixed(2) : null);
 function fmtPrice(v) { return curPos === 'before' ? curSymbol + v : v + curSymbol; }
 
+// Convertir les labels ISO en heure locale
+const localLabels = chartLabels.map(iso => {
+    const d = new Date(iso);
+    return d.toLocaleDateString([], {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+});
+
+// Convertir les <time class="local-time"> en heure locale
+document.querySelectorAll('time.local-time').forEach(el => {
+    const d = new Date(el.getAttribute('datetime'));
+    el.textContent = d.toLocaleDateString([], {day:'2-digit', month:'2-digit', year:'numeric'}) + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+});
+
 const tCtx = document.getElementById('trackerChart').getContext('2d');
 new Chart(tCtx, {
     type: 'line',
     data: {
-        labels: chartLabels.length ? chartLabels : ['', '', '', '', '', '', ''],
+        labels: localLabels.length ? localLabels : ['', '', '', '', '', '', ''],
         datasets: [
             {
                 label: '<?= __('avg_price') ?>',

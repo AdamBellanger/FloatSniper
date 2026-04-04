@@ -135,7 +135,7 @@ return [
     'target_price_label' => 'Target price',
 
     // ===== Compare =====
-    'compare_subtitle' => 'Compare prices across CSFloat, Skinport, DMarket, Waxpeer, Steam Market, SkinBaron, BitSkins and Buff Market',
+    'compare_subtitle' => 'Compare prices across CSFloat, Skinport, DMarket, Waxpeer, Steam Market, SkinBaron and BitSkins',
     'compare' => 'Compare',
     'best_price' => 'Best price',
     'min_price_label' => 'Min price',
@@ -150,7 +150,7 @@ return [
     'no_results' => 'No results',
     'check_name' => 'Check the exact skin name (Market Hash Name).',
     'compare_prices' => 'Compare prices across marketplaces',
-    'compare_desc' => 'Enter a skin name to see prices across 8 marketplaces at a glance.',
+    'compare_desc' => 'Enter a skin name to see prices across 7 marketplaces at a glance.',
 
     // ===== Settings =====
     'settings_subtitle' => 'Account and API configuration',
@@ -223,6 +223,12 @@ return [
     'faq_a2' => 'We accept credit cards (Visa, Mastercard) via Stripe, PayPal, and cryptocurrency (Bitcoin, Ethereum, etc.) via Coinbase Commerce.',
     'faq_q3' => 'Is the Free plan really free?',
     'faq_a3' => 'Yes, no commitment and no credit card required. You can use FloatSniper for free with Free plan limitations.',
+    'faq_q4' => 'How do Discord alerts work?',
+    'faq_a4' => 'With the Premium plan, set up a Discord webhook in your settings. FloatSniper automatically sends a notification whenever a deal is detected or a skin hits your target price.',
+    'faq_q5' => 'Are prices real-time?',
+    'faq_a5' => 'Scans run every 2 minutes (Free), every minute (Pro), and every 15 seconds (Premium). Prices reflect the latest listings available across each marketplace.',
+    'faq_q6' => 'Is my Steam inventory safe?',
+    'faq_a6' => 'FloatSniper only accesses your public inventory via the official Steam API. We never ask for your password or trade key. Your data is never sold.',
 
     // ===== History =====
     'history_subtitle' => 'Your deals and savings',
@@ -274,7 +280,7 @@ return [
     'realtime_badge' => 'Real-time CS2 marketplace monitoring',
     'hero_line1' => 'Never miss',
     'hero_line2' => 'a great CS2 deal',
-    'hero_desc' => 'FloatSniper monitors 8 marketplaces (CSFloat, Skinport, DMarket, Waxpeer, Steam, SkinBaron, BitSkins, Buff Market) 24/7 for you. Get instant alerts when a skin is listed below market price.',
+    'hero_desc' => 'FloatSniper monitors 7 marketplaces (CSFloat, Skinport, DMarket, Waxpeer, Steam, SkinBaron, BitSkins) 24/7 for you. Get instant alerts when a skin is listed below market price.',
     'create_free' => 'Create a free account',
     'see_features' => 'See features',
     'marketplaces' => 'Marketplaces',
@@ -286,7 +292,7 @@ return [
     'feat_tracker' => 'Price Tracker',
     'feat_tracker_desc' => 'Track the price evolution of any skin with detailed historical charts.',
     'feat_compare' => 'Comparator',
-    'feat_compare_desc' => 'Compare prices across 8 marketplaces instantly. Always find the best price.',
+    'feat_compare_desc' => 'Compare prices across 7 marketplaces instantly. Always find the best price.',
     'feat_alerts' => 'Smart Alerts',
     'feat_alerts_desc' => 'Email or Discord notifications when a deal appears or a skin reaches your target price.',
     'feat_float' => 'Float Filter',

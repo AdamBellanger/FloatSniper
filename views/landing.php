@@ -52,6 +52,11 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
     <style>
         * { font-family: 'Inter', sans-serif; }
         html { scroll-behavior: smooth; }
+        /* Sponsor icons — gris par défaut, couleur au hover */
+        .sponsor-icon { filter: grayscale(1) brightness(0.3) opacity(0.6); color: #374151; }
+        .dark .sponsor-icon { filter: grayscale(1) brightness(2) opacity(0.5); color: #9ca3af; }
+        .sponsor-card:hover .sponsor-icon { filter: grayscale(0) brightness(1) opacity(1); color: var(--brand-color); }
+        .sponsor-card.skinbaron-card:hover .sponsor-icon { filter: grayscale(0) brightness(0.6) opacity(1) sepia(1) saturate(3) hue-rotate(100deg); }
         html.theme-transition, html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after {
             transition: background-color 500ms ease, border-color 500ms ease, color 400ms ease !important;
         }
@@ -99,20 +104,6 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
         /* Stat counter animation */
         .stat-number { font-variant-numeric: tabular-nums; }
 
-        /* Sponsor logos grayscale */
-        .sponsor-logo {
-            filter: grayscale(100%) brightness(0.5);
-            opacity: 0.4;
-            transition: all 0.3s ease;
-        }
-        .dark .sponsor-logo {
-            filter: grayscale(100%) brightness(1.5);
-            opacity: 0.3;
-        }
-        .sponsor-logo:hover {
-            filter: grayscale(0%);
-            opacity: 1;
-        }
 
         /* Pricing highlight */
         .pricing-popular {
@@ -147,27 +138,19 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
         .btn-shine:hover::before { animation: shine 0.7s ease-in-out; }
         @keyframes shine { 0% { left: -150%; } 100% { left: 150%; } }
 
-        /* Marquee for sponsors */
-        @keyframes marquee {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-        .marquee-track {
-            animation: marquee 30s linear infinite;
-        }
-        .marquee-track:hover {
-            animation-play-state: paused;
+        /* Bullet traces */
+        .bullet-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.22;
         }
 
-        /* Scrollbar */
-        .dark ::-webkit-scrollbar { width: 6px; }
-        .dark ::-webkit-scrollbar-track { background: #0f0f17; }
-        .dark ::-webkit-scrollbar-thumb { background: #2a2a3d; border-radius: 3px; }
-        .dark ::-webkit-scrollbar-thumb:hover { background: #6c5ce7; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f3f8; }
-        ::-webkit-scrollbar-thumb { background: #d1d5e0; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #6c5ce7; }
+/* Scrollbar hidden */
+        ::-webkit-scrollbar { width: 0; background: transparent; }
+        * { scrollbar-width: none; }
 
         /* Step connector line */
         .step-connector {
@@ -211,13 +194,77 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
     </style>
 </head>
 <body class="bg-light-900 dark:bg-dark-900 text-gray-700 dark:text-gray-200 min-h-screen overflow-x-hidden">
+<canvas id="bullet-canvas" class="bullet-canvas"></canvas>
+<script>
+(function() {
+    const canvas = document.getElementById('bullet-canvas');
+    const ctx = canvas.getContext('2d');
+    const isDark = () => document.documentElement.classList.contains('dark');
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const bullets = Array.from({ length: 20 }, () => createBullet());
+
+    function createBullet(fromScratch = false) {
+        const angle = (Math.random() * 30 - 15) * Math.PI / 180;
+        const speed = 0.8 + Math.random() * 1.4;
+        return {
+            x: fromScratch ? -300 : Math.random() * window.innerWidth,
+            y: fromScratch ? Math.random() * window.innerHeight : Math.random() * window.innerHeight,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            length: 120 + Math.random() * 200,
+            width: 1.5 + Math.random() * 2,
+            alpha: 0.15 + Math.random() * 0.25,
+        };
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const color = isDark() ? '108,92,231' : '108,92,231';
+
+        bullets.forEach((b, i) => {
+            b.x += b.vx;
+            b.y += b.vy;
+
+            // Reset si hors écran
+            if (b.x > canvas.width + 200 || b.y < -200 || b.y > canvas.height + 200) {
+                bullets[i] = createBullet(true);
+                return;
+            }
+
+            const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+            const grad = ctx.createLinearGradient(b.x, b.y, b.x - (b.vx / speed) * b.length, b.y - (b.vy / speed) * b.length);
+            grad.addColorStop(0, `rgba(${color},${b.alpha})`);
+            grad.addColorStop(1, `rgba(${color},0)`);
+
+            ctx.beginPath();
+            ctx.moveTo(b.x, b.y);
+            ctx.lineTo(b.x - (b.vx / speed) * b.length, b.y - (b.vy / speed) * b.length);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = b.width;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        });
+
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+})();
+</script>
 
     <!-- ==================== PILL NAVBAR ==================== -->
     <?php $otherLang = getLang() === 'fr' ? 'en' : 'fr'; ?>
     <nav class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pill-nav" id="pillNav">
         <div class="flex items-center gap-2 px-3 py-2 bg-white/80 dark:bg-dark-700/80 backdrop-blur-2xl border border-gray-200/60 dark:border-dark-500/40 rounded-full shadow-lg shadow-black/5 dark:shadow-black/20">
             <!-- Logo -->
-            <a href="/FloatSniper/" class="flex items-center gap-2 pl-2 pr-3 logo-group">
+            <a href="/" class="flex items-center gap-2 pl-2 pr-3 logo-group">
                 <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="20" cy="20" r="18" stroke="#6c5ce7" stroke-width="2" opacity="0.3"/>
                     <circle cx="20" cy="20" r="13" stroke="#6c5ce7" stroke-width="2" opacity="0.5"/>
@@ -262,53 +309,53 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
     </nav>
 
     <!-- ==================== HERO ==================== -->
-    <section class="relative pt-32 pb-24 px-6 lg:px-8 overflow-hidden">
+    <section class="relative pt-40 px-6 lg:px-8 overflow-hidden min-h-screen flex flex-col justify-center">
         <!-- Background glows -->
         <div class="hero-glow bg-accent" style="top: -100px; left: -200px;"></div>
         <div class="hero-glow bg-success" style="top: 100px; right: -200px; width: 400px; height: 400px; opacity: 0.06;"></div>
 
-        <div class="max-w-7xl mx-auto">
+        <div class="max-w-[1800px] mx-auto">
             <div class="grid lg:grid-cols-2 gap-16 items-center">
                 <!-- Left: Text -->
                 <div class="reveal">
-                    <div class="inline-flex items-center gap-2 px-4 py-2 bg-accent/5 dark:bg-accent/10 border border-accent/15 dark:border-accent/20 rounded-full text-xs font-semibold text-accent mb-8">
-                        <span class="w-2 h-2 bg-success rounded-full animate-pulse"></span>
+                    <div class="inline-flex items-center gap-2 px-5 py-2.5 bg-accent/5 dark:bg-accent/10 border border-accent/15 dark:border-accent/20 rounded-full text-sm font-semibold text-accent mb-10">
+                        <span class="w-2.5 h-2.5 bg-success rounded-full animate-pulse"></span>
                         <?= __('realtime_badge') ?>
                     </div>
-                    <h1 class="text-5xl lg:text-6xl xl:text-7xl font-black text-gray-900 dark:text-white leading-[1.1] tracking-tight mb-6">
+                    <h1 class="text-6xl lg:text-7xl xl:text-8xl font-black text-gray-900 dark:text-white leading-[1.05] tracking-tight mb-8">
                         <?= __('hero_line1') ?><br>
                         <span class="gradient-text"><?= __('hero_line2') ?></span>
                     </h1>
-                    <p class="text-lg lg:text-xl text-gray-500 dark:text-gray-400 max-w-xl leading-relaxed mb-10">
+                    <p class="text-xl lg:text-2xl text-gray-500 dark:text-gray-400 max-w-2xl leading-relaxed mb-12">
                         <?= __('hero_desc') ?>
                     </p>
-                    <div class="flex flex-col sm:flex-row items-start gap-4">
-                        <a href="/FloatSniper/views/auth/register.php" class="btn-shine group inline-flex items-center gap-2 px-8 py-4 bg-accent hover:bg-accent-dark text-white font-bold rounded-2xl transition-all shadow-xl shadow-accent/25 text-base">
+                    <div class="flex flex-col sm:flex-row items-start gap-5">
+                        <a href="/views/auth/register.php" class="btn-shine group inline-flex items-center gap-3 px-10 py-5 bg-accent hover:bg-accent-dark text-white font-bold rounded-2xl transition-all shadow-xl shadow-accent/25 text-lg">
                             <?= __('create_free') ?>
-                            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                             </svg>
                         </a>
-                        <a href="#features" class="inline-flex items-center gap-2 px-8 py-4 bg-gray-100 dark:bg-dark-600 hover:bg-gray-200 dark:hover:bg-dark-500 text-gray-700 dark:text-gray-300 font-semibold rounded-2xl transition-all text-base">
+                        <a href="#features" class="inline-flex items-center gap-3 px-10 py-5 bg-gray-100 dark:bg-dark-600 hover:bg-gray-200 dark:hover:bg-dark-500 text-gray-700 dark:text-gray-300 font-semibold rounded-2xl transition-all text-lg">
                             <?= __('see_features') ?>
                         </a>
                     </div>
 
                     <!-- Quick stats -->
-                    <div class="flex items-center gap-8 mt-12 pt-8 border-t border-gray-200/50 dark:border-dark-500/30">
+                    <div class="flex items-center gap-10 mt-14 pt-10 border-t border-gray-200/50 dark:border-dark-500/30">
                         <div>
-                            <p class="text-3xl font-black text-gray-900 dark:text-white stat-number">847+</p>
-                            <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wider"><?= __('deals_found') ?></p>
+                            <p class="text-5xl font-black text-gray-900 dark:text-white stat-number">500K+</p>
+                            <p class="text-sm text-gray-400 mt-1.5 font-medium uppercase tracking-wider"><?= getLang() === 'fr' ? 'Transactions CS2/jour' : 'CS2 trades/day' ?></p>
                         </div>
-                        <div class="w-px h-12 bg-gray-200 dark:bg-dark-500"></div>
+                        <div class="w-px h-16 bg-gray-200 dark:bg-dark-500"></div>
                         <div>
-                            <p class="text-3xl font-black text-success stat-number">$2,340</p>
-                            <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wider"><?= __('savings') ?></p>
+                            <p class="text-5xl font-black text-success stat-number">-40%</p>
+                            <p class="text-sm text-gray-400 mt-1.5 font-medium uppercase tracking-wider"><?= getLang() === 'fr' ? 'Sous le prix marché' : 'Below market price' ?></p>
                         </div>
-                        <div class="w-px h-12 bg-gray-200 dark:bg-dark-500"></div>
+                        <div class="w-px h-16 bg-gray-200 dark:bg-dark-500"></div>
                         <div>
-                            <p class="text-3xl font-black text-accent stat-number">15s</p>
-                            <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wider"><?= __('scan_interval') ?></p>
+                            <p class="text-5xl font-black text-accent stat-number">15s</p>
+                            <p class="text-sm text-gray-400 mt-1.5 font-medium uppercase tracking-wider"><?= __('scan_interval') ?></p>
                         </div>
                     </div>
                 </div>
@@ -321,75 +368,75 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
 
                         <div class="relative bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/40 rounded-2xl shadow-2xl shadow-gray-900/5 dark:shadow-black/30 overflow-hidden">
                             <!-- Window header -->
-                            <div class="flex items-center gap-2 px-5 py-3.5 bg-gray-50 dark:bg-dark-800 border-b border-gray-200/50 dark:border-dark-500/30">
-                                <div class="flex gap-1.5">
-                                    <div class="w-3 h-3 rounded-full bg-red-400/70"></div>
-                                    <div class="w-3 h-3 rounded-full bg-yellow-400/70"></div>
-                                    <div class="w-3 h-3 rounded-full bg-green-400/70"></div>
+                            <div class="flex items-center gap-2 px-7 py-5 bg-gray-50 dark:bg-dark-800 border-b border-gray-200/50 dark:border-dark-500/30">
+                                <div class="flex gap-2">
+                                    <div class="w-4 h-4 rounded-full bg-red-400/70"></div>
+                                    <div class="w-4 h-4 rounded-full bg-yellow-400/70"></div>
+                                    <div class="w-4 h-4 rounded-full bg-green-400/70"></div>
                                 </div>
                                 <div class="flex-1 flex justify-center">
-                                    <div class="px-4 py-1 bg-gray-200/50 dark:bg-dark-600 rounded-md text-[10px] text-gray-400 font-mono">floatsniper.com/dashboard</div>
+                                    <div class="px-5 py-2 bg-gray-200/50 dark:bg-dark-600 rounded-md text-sm text-gray-400 font-mono">floatsniper.app/dashboard</div>
                                 </div>
                             </div>
 
                             <!-- Stats row -->
-                            <div class="p-5">
-                                <div class="grid grid-cols-3 gap-3 mb-4">
-                                    <div class="bg-gray-50 dark:bg-dark-600 rounded-xl p-3.5 text-center">
-                                        <p class="text-xl font-extrabold text-accent">847</p>
-                                        <p class="text-[9px] text-gray-400 mt-0.5 uppercase tracking-widest font-semibold"><?= __('deals_found') ?></p>
+                            <div class="p-8">
+                                <div class="grid grid-cols-3 gap-4 mb-6">
+                                    <div class="bg-gray-50 dark:bg-dark-600 rounded-xl p-5 text-center">
+                                        <p class="text-3xl font-extrabold text-accent">500K+</p>
+                                        <p class="text-xs text-gray-400 mt-1.5 uppercase tracking-widest font-semibold"><?= getLang() === 'fr' ? 'Trades/jour' : 'Trades/day' ?></p>
                                     </div>
-                                    <div class="bg-gray-50 dark:bg-dark-600 rounded-xl p-3.5 text-center">
-                                        <p class="text-xl font-extrabold text-success">$2,340</p>
-                                        <p class="text-[9px] text-gray-400 mt-0.5 uppercase tracking-widest font-semibold"><?= __('savings') ?></p>
+                                    <div class="bg-gray-50 dark:bg-dark-600 rounded-xl p-5 text-center">
+                                        <p class="text-3xl font-extrabold text-success">-40%</p>
+                                        <p class="text-xs text-gray-400 mt-1.5 uppercase tracking-widest font-semibold"><?= getLang() === 'fr' ? 'Sous le marché' : 'Below market' ?></p>
                                     </div>
-                                    <div class="bg-gray-50 dark:bg-dark-600 rounded-xl p-3.5 text-center">
-                                        <p class="text-xl font-extrabold text-gray-900 dark:text-white">5</p>
-                                        <p class="text-[9px] text-gray-400 mt-0.5 uppercase tracking-widest font-semibold"><?= __('marketplaces') ?></p>
+                                    <div class="bg-gray-50 dark:bg-dark-600 rounded-xl p-5 text-center">
+                                        <p class="text-3xl font-extrabold text-gray-900 dark:text-white">7</p>
+                                        <p class="text-xs text-gray-400 mt-1.5 uppercase tracking-widest font-semibold"><?= __('marketplaces') ?></p>
                                     </div>
                                 </div>
 
                                 <!-- Deal rows -->
-                                <div class="space-y-2">
-                                    <div class="flex items-center justify-between bg-gray-50/80 dark:bg-dark-600/50 rounded-xl px-4 py-3 border border-transparent hover:border-success/20 transition-colors">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 bg-gradient-to-br from-orange-500/20 to-red-500/10 rounded-lg flex items-center justify-center overflow-hidden"><?= SkinImageHelper::img('AK-47 | Redline (Field-Tested)', '256x256', 'w-10 h-10 object-contain') ?></div>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between bg-gray-50/80 dark:bg-dark-600/50 rounded-xl px-5 py-4 border border-transparent hover:border-success/20 transition-colors">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-14 h-14 bg-gradient-to-br from-orange-500/20 to-red-500/10 rounded-lg flex items-center justify-center overflow-hidden"><?= SkinImageHelper::img('AK-47 | Redline (Field-Tested)', '256x256', 'w-14 h-14 object-contain') ?></div>
                                             <div>
-                                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">AK-47 | Redline</p>
-                                                <p class="text-[10px] text-gray-400 font-medium">FT &middot; 0.1542 &middot; CSFloat</p>
+                                                <p class="text-base font-semibold text-gray-800 dark:text-gray-200">AK-47 | Redline</p>
+                                                <p class="text-sm text-gray-400 font-medium mt-0.5">FT &middot; 0.1542 &middot; CSFloat</p>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-3">
-                                            <span class="text-sm font-bold text-gray-900 dark:text-white">$8.50</span>
-                                            <span class="px-2.5 py-1 bg-success/10 text-success text-xs font-bold rounded-lg">-24%</span>
+                                            <span class="text-lg font-bold text-gray-900 dark:text-white">$8.50</span>
+                                            <span class="px-3 py-1.5 bg-success/10 text-success text-sm font-bold rounded-lg">-24%</span>
                                         </div>
                                     </div>
 
-                                    <div class="flex items-center justify-between bg-gray-50/80 dark:bg-dark-600/50 rounded-xl px-4 py-3 border border-transparent hover:border-warning/20 transition-colors">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 bg-gradient-to-br from-blue-500/20 to-cyan-500/10 rounded-lg flex items-center justify-center overflow-hidden"><?= SkinImageHelper::img('AWP | Asiimov (Field-Tested)', '256x256', 'w-10 h-10 object-contain') ?></div>
+                                    <div class="flex items-center justify-between bg-gray-50/80 dark:bg-dark-600/50 rounded-xl px-5 py-4 border border-transparent hover:border-warning/20 transition-colors">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-14 h-14 bg-gradient-to-br from-blue-500/20 to-cyan-500/10 rounded-lg flex items-center justify-center overflow-hidden"><?= SkinImageHelper::img('AWP | Asiimov (Field-Tested)', '256x256', 'w-14 h-14 object-contain') ?></div>
                                             <div>
-                                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">AWP | Asiimov</p>
-                                                <p class="text-[10px] text-gray-400 font-medium">FT &middot; 0.2801 &middot; Skinport</p>
+                                                <p class="text-base font-semibold text-gray-800 dark:text-gray-200">AWP | Asiimov</p>
+                                                <p class="text-sm text-gray-400 font-medium mt-0.5">FT &middot; 0.2801 &middot; Skinport</p>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-3">
-                                            <span class="text-sm font-bold text-gray-900 dark:text-white">$24.30</span>
-                                            <span class="px-2.5 py-1 bg-warning/10 text-warning text-xs font-bold rounded-lg">-18%</span>
+                                            <span class="text-lg font-bold text-gray-900 dark:text-white">$24.30</span>
+                                            <span class="px-3 py-1.5 bg-warning/10 text-warning text-sm font-bold rounded-lg">-18%</span>
                                         </div>
                                     </div>
 
-                                    <div class="flex items-center justify-between bg-gray-50/80 dark:bg-dark-600/50 rounded-xl px-4 py-3 border border-transparent hover:border-danger/20 transition-colors">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 bg-gradient-to-br from-purple-500/20 to-pink-500/10 rounded-lg flex items-center justify-center overflow-hidden"><?= SkinImageHelper::img('Glock-18 | Fade (Factory New)', '256x256', 'w-10 h-10 object-contain') ?></div>
+                                    <div class="flex items-center justify-between bg-gray-50/80 dark:bg-dark-600/50 rounded-xl px-5 py-4 border border-transparent hover:border-danger/20 transition-colors">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-14 h-14 bg-gradient-to-br from-purple-500/20 to-pink-500/10 rounded-lg flex items-center justify-center overflow-hidden"><?= SkinImageHelper::img('Glock-18 | Fade (Factory New)', '256x256', 'w-14 h-14 object-contain') ?></div>
                                             <div>
-                                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">Glock-18 | Fade</p>
-                                                <p class="text-[10px] text-gray-400 font-medium">FN &middot; 0.0087 &middot; Steam</p>
+                                                <p class="text-base font-semibold text-gray-800 dark:text-gray-200">Glock-18 | Fade</p>
+                                                <p class="text-sm text-gray-400 font-medium mt-0.5">FN &middot; 0.0087 &middot; Steam</p>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-3">
-                                            <span class="text-sm font-bold text-gray-900 dark:text-white">$185.00</span>
-                                            <span class="px-2.5 py-1 bg-danger/10 text-danger text-xs font-bold rounded-lg">-32%</span>
+                                            <span class="text-lg font-bold text-gray-900 dark:text-white">$185.00</span>
+                                            <span class="px-3 py-1.5 bg-danger/10 text-danger text-sm font-bold rounded-lg">-32%</span>
                                         </div>
                                     </div>
                                 </div>
@@ -401,94 +448,98 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
         </div>
         <!-- Scroll indicator -->
         <div class="flex justify-center mt-16" id="scrollHint">
-            <a href="#sponsors" class="group flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
-                <span class="text-[10px] font-semibold uppercase tracking-[0.3em] text-gray-400 dark:text-gray-500"><?= getLang() === 'fr' ? 'Explorer' : 'Explore' ?></span>
-                <div class="relative w-6 h-10 border-2 border-gray-300 dark:border-gray-600 rounded-full flex justify-center group-hover:border-accent transition-colors">
-                    <div class="w-1.5 h-1.5 bg-accent rounded-full mt-2 scroll-dot"></div>
+            <a href="#sponsors" class="group flex flex-col items-center gap-3 opacity-60 hover:opacity-100 transition-opacity">
+                <span class="text-xs font-semibold uppercase tracking-[0.3em] text-gray-400 dark:text-gray-500"><?= getLang() === 'fr' ? 'Explorer' : 'Explore' ?></span>
+                <div class="relative w-8 h-12 border-2 border-gray-300 dark:border-gray-600 rounded-full flex justify-center group-hover:border-accent transition-colors">
+                    <div class="w-2 h-2 bg-accent rounded-full mt-2.5 scroll-dot"></div>
                 </div>
             </a>
         </div>
     </section>
 
     <!-- ==================== TRUSTED BY / SPONSORS ==================== -->
-    <section id="sponsors" class="py-12 border-y border-gray-200/50 dark:border-dark-500/20 bg-gray-50/50 dark:bg-dark-800/30">
-        <div class="max-w-7xl mx-auto px-6 lg:px-8">
-            <p class="text-center text-xs font-semibold uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500 mb-8"><?= getLang() === 'fr' ? 'Intégré aux plateformes et services que vous utilisez' : 'Integrated with the platforms and services you use' ?></p>
-            <div class="overflow-hidden relative">
-                <!-- Fade edges -->
-                <div class="absolute left-0 top-0 h-full w-24 bg-gradient-to-r from-gray-50/50 dark:from-dark-800/30 to-transparent z-10 pointer-events-none"></div>
-                <div class="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-gray-50/50 dark:from-dark-800/30 to-transparent z-10 pointer-events-none"></div>
-
-                <div class="flex items-center marquee-track" style="width: max-content;">
-                    <?php for ($i = 0; $i < 2; $i++): ?>
-                    <!-- Steam -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <i class="fa-brands fa-steam text-3xl text-gray-700 dark:text-gray-300"></i>
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Steam</span>
+    <section id="sponsors" class="py-10 border-y border-gray-200/50 dark:border-dark-500/20 bg-gray-50/50 dark:bg-dark-800/30 overflow-hidden">
+        <p class="text-center text-xs font-semibold uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500 mb-8"><?= getLang() === 'fr' ? 'Intégré aux plateformes et services que vous utilisez' : 'Integrated with the platforms and services you use' ?></p>
+        <?php
+        $sponsors = [
+            ['icon' => '<i class="fa-brands fa-steam text-2xl"></i>',                                                                                                  'color' => '#4c6b8a'],
+            ['icon' => '<img src="https://csfloat.com/assets/icons/favicon-32x32.png?v=2" class="w-10 h-10 rounded object-contain">',                                   'color' => '#4f9cf9'],
+            ['icon' => '<img src="https://skinport.com/static/favicon-32x32.png" class="w-10 h-10 rounded object-contain">',                                            'color' => '#e8702a'],
+            ['icon' => '<img src="https://cdn-mp.dmarket.com/prod/v2-67-4/assets/img/apple-touch-icon/Dmarket_icon_152x152px.png" class="w-10 h-10 rounded object-contain">', 'color' => '#53b374'],
+            ['icon' => '<img src="https://waxpeer.com/apple-touch-icon.png" class="w-10 h-10 rounded object-contain">',                                                 'color' => '#00bcd4'],
+            ['icon' => '<img src="https://bitskins.com/favicon/favicon-32x32.png" class="w-10 h-10 rounded object-contain">',                                           'color' => '#7c5af0'],
+            ['icon' => '<img src="https://skinbaron.de/favicon.png" class="w-10 h-10 rounded object-contain">',                                                         'color' => '#1a7a4a', 'extra' => 'skinbaron-card'],
+            ['icon' => '<i class="fa-brands fa-discord text-2xl"></i>',                                                                                                'color' => '#5865f2'],
+            ['icon' => '<i class="fa-brands fa-stripe-s text-2xl"></i>',                                                                                               'color' => '#635bff'],
+            ['icon' => '<i class="fa-brands fa-paypal text-2xl"></i>',                                                                                                 'color' => '#009cde'],
+            ['icon' => '<i class="fa-brands fa-bitcoin text-2xl"></i>',                                                                                                'color' => '#f7931a'],
+            ['icon' => '<span class="text-base font-black" style="font-family:\'Arial Black\',sans-serif">CS2</span>',                                                 'color' => '#f0b429'],
+        ];
+        ?>
+        <div class="relative">
+            <div class="absolute left-0 top-0 h-full w-24 bg-gradient-to-r from-gray-50 dark:from-dark-800 to-transparent z-10 pointer-events-none"></div>
+            <div class="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-gray-50 dark:from-dark-800 to-transparent z-10 pointer-events-none"></div>
+            <div id="sponsor-track" class="flex items-center justify-center gap-8 w-full px-10">
+                <?php foreach ($sponsors as $s): ?>
+                <div class="sponsor-card <?= $s['extra'] ?? '' ?> group flex items-center justify-center flex-shrink-0 w-24 h-24 rounded-2xl border border-gray-200/70 dark:border-dark-500/40 bg-white dark:bg-dark-700 cursor-default transition-all duration-300 hover:border-[var(--brand-color)] hover:bg-[var(--brand-color)]/5 hover:scale-110 hover:shadow-lg"
+                     style="--brand-color:<?= $s['color'] ?>; opacity:0;">
+                    <div class="sponsor-icon flex items-center justify-center text-5xl transition-all duration-300">
+                        <?= $s['icon'] ?>
                     </div>
-                    <!-- CSFloat -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <img src="https://csfloat.com/assets/icons/favicon-32x32.png?v=2" alt="CSFloat" class="w-7 h-7 rounded object-contain">
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">CSFloat</span>
-                    </div>
-                    <!-- Skinport -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <img src="https://skinport.com/static/favicon-32x32.png" alt="Skinport" class="w-7 h-7 rounded object-contain">
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Skinport</span>
-                    </div>
-                    <!-- DMarket -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <img src="https://cdn-mp.dmarket.com/prod/v2-67-4/assets/img/apple-touch-icon/Dmarket_icon_152x152px.png" alt="DMarket" class="w-7 h-7 rounded object-contain">
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">DMarket</span>
-                    </div>
-                    <!-- Waxpeer -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <img src="https://waxpeer.com/apple-touch-icon.png" alt="Waxpeer" class="w-7 h-7 rounded object-contain">
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Waxpeer</span>
-                    </div>
-                    <!-- Buff Market -->
-                    <div class="flex items-center mx-12 sponsor-logo">
-                        <img src="https://buff.163.com/static/images/site/logo.png" alt="Buff Market" class="h-7 object-contain">
-                    </div>
-                    <!-- BitSkins -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <img src="https://bitskins.com/favicon/favicon-32x32.png" alt="BitSkins" class="w-7 h-7 rounded object-contain">
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">BitSkins</span>
-                    </div>
-                    <!-- SkinBaron -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <img src="https://skinbaron.de/favicon.png" alt="SkinBaron" class="w-7 h-7 rounded object-contain">
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">SkinBaron</span>
-                    </div>
-                    <!-- Discord -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <i class="fa-brands fa-discord text-3xl text-gray-700 dark:text-gray-300"></i>
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Discord</span>
-                    </div>
-                    <!-- Stripe -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <i class="fa-brands fa-stripe-s text-3xl text-gray-700 dark:text-gray-300"></i>
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Stripe</span>
-                    </div>
-                    <!-- CS2 -->
-                    <div class="flex items-center mx-12 sponsor-logo">
-                        <span class="text-2xl font-black tracking-tight text-gray-700 dark:text-gray-300 whitespace-nowrap" style="font-family: 'Arial Black', sans-serif; letter-spacing: -0.02em;">CS2</span>
-                    </div>
-                    <!-- PayPal -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <i class="fa-brands fa-paypal text-3xl text-gray-700 dark:text-gray-300"></i>
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">PayPal</span>
-                    </div>
-                    <!-- Coinbase -->
-                    <div class="flex items-center gap-3 mx-12 sponsor-logo">
-                        <i class="fa-brands fa-bitcoin text-3xl text-gray-700 dark:text-gray-300"></i>
-                        <span class="text-lg font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">Crypto</span>
-                    </div>
-                    <?php endfor; ?>
                 </div>
+                <?php endforeach; ?>
             </div>
         </div>
     </section>
+    <script>
+    (function() {
+        const section = document.getElementById('sponsors');
+        if (!section) return;
+        const cards = Array.from(section.querySelectorAll('.sponsor-card'));
+        const total = cards.length;
+        const mid = total / 2;
+
+        let currentProgress = 0;
+        let targetProgress = 0;
+        let rafId = null;
+
+        function getTargetProgress() {
+            const rect = section.getBoundingClientRect();
+            const winH = window.innerHeight;
+            // Démarre quand la section est encore 2 écrans plus bas, finit quand elle est visible
+            return Math.min(1, Math.max(0, (winH * 2 - rect.top) / (winH * 1.8)));
+        }
+
+        function applyProgress(p) {
+            cards.forEach((card, i) => {
+                const isLeft = i < mid;
+                const maxTranslate = window.innerWidth * 1.2 + i * 60;
+                const translate = (1 - p) * (isLeft ? -maxTranslate : maxTranslate);
+                card.style.transition = 'border-color 0.3s, background-color 0.3s, box-shadow 0.3s, filter 0.3s';
+                card.style.transform = 'translateX(' + translate + 'px)';
+                card.style.opacity = Math.min(1, p * 1.5);
+            });
+        }
+
+        function animate() {
+            currentProgress += (targetProgress - currentProgress) * 0.08;
+            applyProgress(currentProgress);
+            if (Math.abs(targetProgress - currentProgress) > 0.001) {
+                rafId = requestAnimationFrame(animate);
+            } else {
+                applyProgress(targetProgress);
+                rafId = null;
+            }
+        }
+
+        window.addEventListener('scroll', function() {
+            targetProgress = getTargetProgress();
+            if (!rafId) rafId = requestAnimationFrame(animate);
+        }, { passive: true });
+
+        applyProgress(0);
+    })();
+    </script>
 
     <!-- ==================== FEATURES ==================== -->
     <section id="features" class="py-28 px-6 lg:px-8">
@@ -571,6 +622,82 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
         </div>
     </section>
 
+    <!-- ==================== PRICING ==================== -->
+    <section id="pricing" class="py-28 px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-20 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-2 bg-accent/5 dark:bg-accent/10 border border-accent/15 dark:border-accent/20 rounded-full text-xs font-semibold text-accent mb-6">
+                    <?= getLang() === 'fr' ? 'Tarifs' : 'Pricing' ?>
+                </div>
+                <h2 class="text-4xl lg:text-5xl font-black text-gray-900 dark:text-white mb-5 tracking-tight"><?= __('pricing_title') ?></h2>
+                <p class="text-lg text-gray-500 dark:text-gray-400"><?= __('pricing_desc') ?></p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                <!-- Free -->
+                <div class="reveal reveal-delay-1 bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/30 rounded-2xl p-8 text-center hover:shadow-lg transition-shadow">
+                    <div class="w-12 h-12 bg-gray-100 dark:bg-dark-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">Free</h3>
+                    <p class="text-sm text-gray-400 mt-1 mb-6"><?= __('free_plan_desc') ?></p>
+                    <div class="mb-8">
+                        <span class="text-5xl font-black text-gray-900 dark:text-white"><?= formatPrice(0) ?></span>
+                        <span class="text-gray-400 ml-1"><?= __('per_month') ?></span>
+                    </div>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-3 mb-8 text-left">
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('tracked_skins_count', 5) ?></li>
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('scan_5min') ?></li>
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('csfloat_only') ?></li>
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('email_alerts_plan') ?></li>
+                    </ul>
+                    <a href="/views/auth/register.php" class="block w-full py-3 bg-gray-100 dark:bg-dark-500 hover:bg-gray-200 dark:hover:bg-dark-400 text-gray-700 dark:text-gray-300 text-sm font-bold rounded-xl transition-colors"><?= __('start') ?></a>
+                </div>
+
+                <!-- Pro (Popular) -->
+                <div class="reveal reveal-delay-2 pricing-popular border-2 border-accent/40 rounded-2xl p-8 text-center relative scale-[1.02] shadow-xl shadow-accent/5 hover:shadow-2xl transition-shadow">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-accent text-white text-[11px] font-bold rounded-full uppercase tracking-wider shadow-lg"><?= __('popular') ?></div>
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500/15 to-indigo-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent">Pro</h3>
+                    <p class="text-sm text-gray-400 mt-1 mb-6"><?= __('pro_plan_desc') ?></p>
+                    <div class="mb-8">
+                        <span class="text-5xl font-black text-gray-900 dark:text-white"><?= planPrice('pro') ?></span>
+                        <span class="text-gray-400 ml-1"><?= __('per_month') ?></span>
+                    </div>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-3 mb-8 text-left">
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('tracked_skins_count', 25) ?></li>
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('scan_1min') ?></li>
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('advanced_float') ?></li>
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('multi_marketplace') ?></li>
+                    </ul>
+                    <a href="/views/auth/register.php" class="btn-shine block w-full py-3 bg-accent hover:bg-accent-dark text-white text-sm font-bold rounded-xl transition-colors shadow-lg shadow-accent/20"><?= __('choose_pro') ?></a>
+                </div>
+
+                <!-- Premium -->
+                <div class="reveal reveal-delay-3 bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/30 rounded-2xl p-8 text-center hover:shadow-lg transition-shadow">
+                    <div class="w-12 h-12 bg-gradient-to-br from-amber-500/15 to-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9l4-5h10l4 5-9 13L3 9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9h18M8 4l-1 5 5 13M16 4l1 5-5 13"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold bg-gradient-to-r from-amber-500 to-red-500 bg-clip-text text-transparent">Premium</h3>
+                    <p class="text-sm text-gray-400 mt-1 mb-6"><?= __('premium_plan_desc') ?></p>
+                    <div class="mb-8">
+                        <span class="text-5xl font-black text-gray-900 dark:text-white"><?= planPrice('premium') ?></span>
+                        <span class="text-gray-400 ml-1"><?= __('per_month') ?></span>
+                    </div>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-3 mb-8 text-left">
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('unlimited_tracked') ?></li>
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('scan_15sec') ?></li>
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('all_pro_features') ?></li>
+                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('discord_webhook_plan') ?></li>
+                    </ul>
+                    <a href="/views/auth/register.php" class="block w-full py-3 bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-900 text-sm font-bold rounded-xl transition-colors"><?= __('choose_premium') ?></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- ==================== HOW IT WORKS ==================== -->
     <section id="how" class="py-28 px-6 lg:px-8 bg-gray-50/80 dark:bg-dark-800/50 dot-pattern">
         <div class="max-w-5xl mx-auto">
@@ -631,82 +758,6 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
         </div>
     </section>
 
-    <!-- ==================== PRICING ==================== -->
-    <section id="pricing" class="py-28 px-6 lg:px-8">
-        <div class="max-w-6xl mx-auto">
-            <div class="text-center mb-20 reveal">
-                <div class="inline-flex items-center gap-2 px-4 py-2 bg-accent/5 dark:bg-accent/10 border border-accent/15 dark:border-accent/20 rounded-full text-xs font-semibold text-accent mb-6">
-                    <?= getLang() === 'fr' ? 'Tarifs' : 'Pricing' ?>
-                </div>
-                <h2 class="text-4xl lg:text-5xl font-black text-gray-900 dark:text-white mb-5 tracking-tight"><?= __('pricing_title') ?></h2>
-                <p class="text-lg text-gray-500 dark:text-gray-400"><?= __('pricing_desc') ?></p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-                <!-- Free -->
-                <div class="reveal reveal-delay-1 bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/30 rounded-2xl p-8 text-center hover:shadow-lg transition-shadow">
-                    <div class="w-12 h-12 bg-gray-100 dark:bg-dark-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">Free</h3>
-                    <p class="text-sm text-gray-400 mt-1 mb-6"><?= __('free_plan_desc') ?></p>
-                    <div class="mb-8">
-                        <span class="text-5xl font-black text-gray-900 dark:text-white"><?= formatPrice(0) ?></span>
-                        <span class="text-gray-400 ml-1"><?= __('per_month') ?></span>
-                    </div>
-                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-3 mb-8 text-left">
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('tracked_skins_count', 5) ?></li>
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('scan_5min') ?></li>
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('csfloat_only') ?></li>
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('email_alerts_plan') ?></li>
-                    </ul>
-                    <a href="/FloatSniper/views/auth/register.php" class="block w-full py-3 bg-gray-100 dark:bg-dark-500 hover:bg-gray-200 dark:hover:bg-dark-400 text-gray-700 dark:text-gray-300 text-sm font-bold rounded-xl transition-colors"><?= __('start') ?></a>
-                </div>
-
-                <!-- Pro (Popular) -->
-                <div class="reveal reveal-delay-2 pricing-popular border-2 border-accent/40 rounded-2xl p-8 text-center relative scale-[1.02] shadow-xl shadow-accent/5 hover:shadow-2xl transition-shadow">
-                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-accent text-white text-[11px] font-bold rounded-full uppercase tracking-wider shadow-lg"><?= __('popular') ?></div>
-                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500/15 to-indigo-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    </div>
-                    <h3 class="text-xl font-bold bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent">Pro</h3>
-                    <p class="text-sm text-gray-400 mt-1 mb-6"><?= __('pro_plan_desc') ?></p>
-                    <div class="mb-8">
-                        <span class="text-5xl font-black text-gray-900 dark:text-white"><?= planPrice('pro') ?></span>
-                        <span class="text-gray-400 ml-1"><?= __('per_month') ?></span>
-                    </div>
-                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-3 mb-8 text-left">
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('tracked_skins_count', 25) ?></li>
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('scan_1min') ?></li>
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('advanced_float') ?></li>
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('multi_marketplace') ?></li>
-                    </ul>
-                    <a href="/FloatSniper/views/auth/register.php" class="btn-shine block w-full py-3 bg-accent hover:bg-accent-dark text-white text-sm font-bold rounded-xl transition-colors shadow-lg shadow-accent/20"><?= __('choose_pro') ?></a>
-                </div>
-
-                <!-- Premium -->
-                <div class="reveal reveal-delay-3 bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/30 rounded-2xl p-8 text-center hover:shadow-lg transition-shadow">
-                    <div class="w-12 h-12 bg-gradient-to-br from-amber-500/15 to-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9l4-5h10l4 5-9 13L3 9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9h18M8 4l-1 5 5 13M16 4l1 5-5 13"/></svg>
-                    </div>
-                    <h3 class="text-xl font-bold bg-gradient-to-r from-amber-500 to-red-500 bg-clip-text text-transparent">Premium</h3>
-                    <p class="text-sm text-gray-400 mt-1 mb-6"><?= __('premium_plan_desc') ?></p>
-                    <div class="mb-8">
-                        <span class="text-5xl font-black text-gray-900 dark:text-white"><?= planPrice('premium') ?></span>
-                        <span class="text-gray-400 ml-1"><?= __('per_month') ?></span>
-                    </div>
-                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-3 mb-8 text-left">
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('unlimited_tracked') ?></li>
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('scan_15sec') ?></li>
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-success flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('all_pro_features') ?></li>
-                        <li class="flex items-center gap-3"><svg class="w-5 h-5 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= __('discord_webhook_plan') ?></li>
-                    </ul>
-                    <a href="/FloatSniper/views/auth/register.php" class="block w-full py-3 bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-900 text-sm font-bold rounded-xl transition-colors"><?= __('choose_premium') ?></a>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- ==================== FAQ ==================== -->
     <section class="py-28 px-6 lg:px-8 bg-gray-50/80 dark:bg-dark-800/50">
         <div class="max-w-3xl mx-auto">
@@ -744,6 +795,36 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                         <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed"><?= __('faq_a3') ?></p>
                     </div>
                 </div>
+
+                <div class="reveal reveal-delay-1 bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/30 rounded-2xl overflow-hidden">
+                    <button class="faq-toggle w-full flex items-center justify-between px-7 py-5 text-left" onclick="toggleFaq(this)">
+                        <span class="text-base font-semibold text-gray-900 dark:text-white"><?= __('faq_q4') ?></span>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform faq-icon flex-shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="faq-content hidden px-7 pb-5">
+                        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed"><?= __('faq_a4') ?></p>
+                    </div>
+                </div>
+
+                <div class="reveal reveal-delay-2 bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/30 rounded-2xl overflow-hidden">
+                    <button class="faq-toggle w-full flex items-center justify-between px-7 py-5 text-left" onclick="toggleFaq(this)">
+                        <span class="text-base font-semibold text-gray-900 dark:text-white"><?= __('faq_q5') ?></span>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform faq-icon flex-shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="faq-content hidden px-7 pb-5">
+                        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed"><?= __('faq_a5') ?></p>
+                    </div>
+                </div>
+
+                <div class="reveal reveal-delay-3 bg-white dark:bg-dark-700 border border-gray-200/80 dark:border-dark-500/30 rounded-2xl overflow-hidden">
+                    <button class="faq-toggle w-full flex items-center justify-between px-7 py-5 text-left" onclick="toggleFaq(this)">
+                        <span class="text-base font-semibold text-gray-900 dark:text-white"><?= __('faq_q6') ?></span>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform faq-icon flex-shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="faq-content hidden px-7 pb-5">
+                        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed"><?= __('faq_a6') ?></p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -767,7 +848,7 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                     <p class="text-lg text-white/70 mb-10 max-w-xl mx-auto">
                         <?= __('cta_desc') ?>
                     </p>
-                    <a href="/FloatSniper/views/auth/register.php" class="inline-flex items-center gap-3 px-10 py-4 bg-white hover:bg-gray-100 text-accent font-bold rounded-2xl transition-all shadow-2xl shadow-black/20 text-base">
+                    <a href="/views/auth/register.php" class="inline-flex items-center gap-3 px-10 py-4 bg-white hover:bg-gray-100 text-accent font-bold rounded-2xl transition-all shadow-2xl shadow-black/20 text-base">
                         <?= __('cta_btn') ?>
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
@@ -792,7 +873,7 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
             <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
                 <!-- Brand -->
                 <div class="md:col-span-1">
-                    <a href="/FloatSniper/" class="flex items-center gap-3 mb-4 logo-group">
+                    <a href="/" class="flex items-center gap-3 mb-4 logo-group">
                         <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="20" cy="20" r="18" stroke="#6c5ce7" stroke-width="2" opacity="0.3"/>
                             <circle cx="20" cy="20" r="13" stroke="#6c5ce7" stroke-width="2" opacity="0.5"/>
@@ -830,7 +911,6 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">Skinport</span></li>
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">DMarket</span></li>
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">Waxpeer</span></li>
-                        <li><span class="text-sm text-gray-500 dark:text-gray-400">Buff Market</span></li>
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">BitSkins</span></li>
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">SkinBaron</span></li>
                         <li><span class="text-sm text-gray-500 dark:text-gray-400">Steam Market</span></li>
@@ -841,9 +921,9 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                 <div>
                     <h4 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4"><?= getLang() === 'fr' ? 'Legal' : 'Legal' ?></h4>
                     <ul class="space-y-3">
-                        <li><a href="/FloatSniper/views/legal/terms.php" class="text-sm text-gray-500 dark:text-gray-400 hover:text-accent transition-colors"><?= getLang() === 'fr' ? 'Conditions d\'utilisation' : 'Terms of Service' ?></a></li>
-                        <li><a href="/FloatSniper/views/legal/privacy.php" class="text-sm text-gray-500 dark:text-gray-400 hover:text-accent transition-colors"><?= getLang() === 'fr' ? 'Politique de confidentialité' : 'Privacy Policy' ?></a></li>
-                        <li><a href="mailto:contact@floatsniper.com" class="text-sm text-gray-500 dark:text-gray-400 hover:text-accent transition-colors">Contact</a></li>
+                        <li><a href="/views/legal/terms.php" class="text-sm text-gray-500 dark:text-gray-400 hover:text-accent transition-colors"><?= getLang() === 'fr' ? 'Conditions d\'utilisation' : 'Terms of Service' ?></a></li>
+                        <li><a href="/views/legal/privacy.php" class="text-sm text-gray-500 dark:text-gray-400 hover:text-accent transition-colors"><?= getLang() === 'fr' ? 'Politique de confidentialité' : 'Privacy Policy' ?></a></li>
+                        <li><a href="mailto:support@floatsniper.app" class="text-sm text-gray-500 dark:text-gray-400 hover:text-accent transition-colors">Contact</a></li>
                     </ul>
                 </div>
             </div>

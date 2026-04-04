@@ -7,7 +7,6 @@ require_once __DIR__ . '/SkinBaronClient.php';
 require_once __DIR__ . '/DMarketClient.php';
 require_once __DIR__ . '/BitSkinsClient.php';
 require_once __DIR__ . '/WaxpeerClient.php';
-require_once __DIR__ . '/BuffMarketClient.php';
 require_once __DIR__ . '/../config/database.php';
 
 class PriceComparator {
@@ -18,7 +17,6 @@ class PriceComparator {
     private DMarketClient $dmarket;
     private BitSkinsClient $bitskins;
     private WaxpeerClient $waxpeer;
-    private BuffMarketClient $buff;
     private PDO $db;
 
     public function __construct() {
@@ -30,7 +28,6 @@ class PriceComparator {
         $this->dmarket = new DMarketClient();
         $this->bitskins = new BitSkinsClient();
         $this->waxpeer = new WaxpeerClient();
-        $this->buff = new BuffMarketClient();
     }
 
     /**
@@ -86,13 +83,6 @@ class PriceComparator {
                 'fee' => '5%',
                 'fee_pct' => 5.0,
                 'url' => fn($name) => 'https://bitskins.com/market/cs2?search=' . urlencode($name),
-            ],
-            'buff' => [
-                'name' => 'Buff Market',
-                'color' => 'yellow-400',
-                'fee' => '2.5%',
-                'fee_pct' => 2.5,
-                'url' => fn($name) => 'https://buff.163.com/market/csgo#tab=selling&search=' . urlencode($name),
             ],
         ];
     }
@@ -221,20 +211,6 @@ class PriceComparator {
                     'listings' => $steamData['volume'],
                     'fee' => $config['steam']['fee_pct'],
                     'url' => ($config['steam']['url'])($marketHashName),
-                ];
-            }
-        } catch (Exception $e) {}
-
-        // Buff163 (Premium)
-        try {
-            $buffData = $this->buff->getItemPrice($marketHashName);
-            if ($buffData && $buffData['min_price'] !== null) {
-                $results['prices']['buff'] = [
-                    'min_price' => $buffData['min_price'],
-                    'avg_price' => $buffData['avg_price'],
-                    'listings' => $buffData['quantity'],
-                    'fee' => $config['buff']['fee_pct'],
-                    'url' => ($config['buff']['url'])($marketHashName),
                 ];
             }
         } catch (Exception $e) {}

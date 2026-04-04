@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         })();
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/FloatSniper/public/css/waves.css">
+    <link rel="stylesheet" href="/public/css/waves.css">
     <style>
         * { font-family: 'Inter', sans-serif; }
         .logo-group:hover .logo-crosshair { animation: crosshairSpin 0.8s ease-in-out; }
@@ -164,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="w-full max-w-sm relative z-10">
         <!-- Logo + Tagline -->
         <div class="text-center mb-7">
-            <a href="/FloatSniper/" class="inline-flex items-center gap-2.5 logo-group mb-3">
+            <a href="/" class="inline-flex items-center gap-2.5 logo-group mb-3">
                 <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="20" cy="20" r="18" stroke="#6c5ce7" stroke-width="2" opacity="0.3"/>
                     <circle cx="20" cy="20" r="13" stroke="#6c5ce7" stroke-width="2" opacity="0.5"/>
@@ -301,7 +301,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 const left = (screen.width - w) / 2;
                 const top = (screen.height - h) / 2;
                 const popup = window.open(
-                    '/FloatSniper/views/auth/google.php?popup=1',
+                    '/views/auth/google.php?popup=1',
                     'google_auth',
                     `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
                 );
@@ -325,7 +325,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 const left = (screen.width - w) / 2;
                 const top = (screen.height - h) / 2;
                 const popup = window.open(
-                    '/FloatSniper/views/auth/steam.php?popup=1',
+                    '/views/auth/steam.php?popup=1',
                     'steam_auth',
                     `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
                 );
@@ -337,7 +337,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <p class="text-center text-xs text-gray-400 dark:text-gray-500 mt-5">
                 <?= __('already_account') ?>
-                <a href="/FloatSniper/views/auth/login.php" class="text-accent hover:text-accent-light font-semibold transition-colors"><?= __('sign_in') ?></a>
+                <a href="/views/auth/login.php" class="text-accent hover:text-accent-light font-semibold transition-colors"><?= __('sign_in') ?></a>
             </p>
         </div>
 

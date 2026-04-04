@@ -101,7 +101,7 @@ if ($paymentStatus === 'success' && $currentUser['stripe_customer_id']) {
                     $stmt = $db->prepare("UPDATE users SET plan = :plan, stripe_subscription_id = :sid WHERE id = :uid");
                     $stmt->execute([':plan' => $newPlan, ':sid' => $sub['id'], ':uid' => $userId]);
                     // Redirect pour recharger avec le bon plan partout (header, sidebar, etc.)
-                    header('Location: /FloatSniper/views/plans.php?payment=upgraded');
+                    header('Location: /views/plans.php?payment=upgraded');
                     exit;
                 }
                 break;
@@ -231,7 +231,7 @@ require_once __DIR__ . '/../includes/header.php';
             </li>
             <li class="flex items-center gap-2.5 text-sm text-gray-400">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                <span class="line-through"><?= getLang() === 'fr' ? 'Marketplaces exclusives (SkinBaron, BitSkins, Buff Market)' : 'Exclusive marketplaces (SkinBaron, BitSkins, Buff Market)' ?></span>
+                <span class="line-through"><?= getLang() === 'fr' ? 'Marketplaces exclusives (SkinBaron, BitSkins)' : 'Exclusive marketplaces (SkinBaron, BitSkins)' ?></span>
             </li>
             <li class="flex items-center gap-2.5 text-sm text-gray-400">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -240,7 +240,7 @@ require_once __DIR__ . '/../includes/header.php';
         </ul>
 
         <?php if ($userPlan === 'pro'): ?>
-            <a href="/FloatSniper/api/stripe_portal.php" class="block w-full py-2.5 bg-accent/20 text-accent text-sm font-medium rounded-lg text-center hover:bg-accent/30 transition-colors"><?= __('manage_subscription') ?></a>
+            <a href="/api/stripe_portal.php" class="block w-full py-2.5 bg-accent/20 text-accent text-sm font-medium rounded-lg text-center hover:bg-accent/30 transition-colors"><?= __('manage_subscription') ?></a>
         <?php else: ?>
             <button onclick="checkout('pro')" class="stripe-btn w-full py-2.5 bg-accent hover:bg-accent-dark text-white text-sm font-medium rounded-lg transition-colors">
                 <?= __('upgrade_pro') ?>
@@ -289,7 +289,7 @@ require_once __DIR__ . '/../includes/header.php';
             </li>
             <li class="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300">
                 <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                <span><strong><?= getLang() === 'fr' ? 'Marketplaces exclusives' : 'Exclusive marketplaces' ?></strong> (SkinBaron, BitSkins, Buff Market)</span>
+                <span><strong><?= getLang() === 'fr' ? 'Marketplaces exclusives' : 'Exclusive marketplaces' ?></strong> (SkinBaron, BitSkins)</span>
             </li>
             <li class="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300">
                 <svg class="w-4 h-4 text-warning flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -298,7 +298,7 @@ require_once __DIR__ . '/../includes/header.php';
         </ul>
 
         <?php if ($userPlan === 'premium'): ?>
-            <a href="/FloatSniper/api/stripe_portal.php" class="block w-full py-2.5 bg-accent/20 text-accent text-sm font-medium rounded-lg text-center hover:bg-accent/30 transition-colors"><?= __('manage_subscription') ?></a>
+            <a href="/api/stripe_portal.php" class="block w-full py-2.5 bg-accent/20 text-accent text-sm font-medium rounded-lg text-center hover:bg-accent/30 transition-colors"><?= __('manage_subscription') ?></a>
         <?php else: ?>
             <button onclick="checkout('premium')" class="stripe-btn w-full py-2.5 bg-gray-800 dark:bg-white hover:bg-gray-700 dark:hover:bg-gray-100 text-white dark:text-gray-900 text-sm font-medium rounded-lg transition-colors">
                 <?= __('upgrade_premium') ?>
