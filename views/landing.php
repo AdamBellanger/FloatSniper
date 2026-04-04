@@ -208,7 +208,7 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
     resize();
     window.addEventListener('resize', resize);
 
-    const bullets = Array.from({ length: 20 }, () => createBullet());
+    const bullets = Array.from({ length: 40 }, () => createBullet());
 
     function createBullet(fromScratch = false) {
         const angle = (Math.random() * 30 - 15) * Math.PI / 180;
@@ -218,8 +218,8 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
             y: fromScratch ? Math.random() * window.innerHeight : Math.random() * window.innerHeight,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-            length: 120 + Math.random() * 200,
-            width: 1.5 + Math.random() * 2,
+            length: 220 + Math.random() * 320,
+            width: 3 + Math.random() * 3.5,
             alpha: 0.15 + Math.random() * 0.25,
         };
     }
@@ -250,6 +250,17 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
             ctx.lineWidth = b.width;
             ctx.lineCap = 'round';
             ctx.stroke();
+
+            // Balle — ellipse orientée dans la direction du tir
+            const angle = Math.atan2(b.vy, b.vx);
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, b.width * 1.8, b.width * 0.55, 0, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,240,${Math.min(1, b.alpha * 4)})`;
+            ctx.fill();
+            ctx.restore();
         });
 
         requestAnimationFrame(draw);
@@ -448,9 +459,9 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
         </div>
         <!-- Scroll indicator -->
         <div class="flex justify-center mt-16" id="scrollHint">
-            <a href="#sponsors" class="group flex flex-col items-center gap-3 opacity-60 hover:opacity-100 transition-opacity">
+            <a href="#" id="exploreBtn" class="group flex flex-col items-center gap-3 opacity-60 hover:opacity-100 transition-opacity">
                 <span class="text-xs font-semibold uppercase tracking-[0.3em] text-gray-400 dark:text-gray-500"><?= getLang() === 'fr' ? 'Explorer' : 'Explore' ?></span>
-                <div class="relative w-8 h-12 border-2 border-gray-300 dark:border-gray-600 rounded-full flex justify-center group-hover:border-accent transition-colors">
+                <div class="relative w-8 h-10 border-2 border-gray-300 dark:border-gray-600 rounded-full flex justify-center group-hover:border-accent transition-colors">
                     <div class="w-2 h-2 bg-accent rounded-full mt-2.5 scroll-dot"></div>
                 </div>
             </a>
@@ -1000,6 +1011,15 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             });
+        });
+
+        // Explore button — scroll jusqu'aux sponsors avec offset
+        document.getElementById('exploreBtn')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.getElementById('sponsors');
+            if (!target) return;
+            const top = target.getBoundingClientRect().top + window.pageYOffset - 85;
+            window.scrollTo({ top, behavior: 'smooth' });
         });
 
         // Hide scroll hint on scroll
