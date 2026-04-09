@@ -320,59 +320,59 @@ require_once __DIR__ . '/../api/SkinImageHelper.php';
     </nav>
 
     <!-- ==================== HERO ==================== -->
-    <section class="relative pt-40 px-6 lg:px-8 overflow-hidden min-h-screen flex flex-col justify-center">
+    <section class="relative pt-40 overflow-hidden min-h-screen flex flex-col justify-center">
         <!-- Background glows -->
         <div class="hero-glow bg-accent" style="top: -100px; left: -200px;"></div>
         <div class="hero-glow bg-success" style="top: 100px; right: -200px; width: 400px; height: 400px; opacity: 0.06;"></div>
 
-        <div class="max-w-[1800px] mx-auto">
+        <div class="max-w-7xl mx-auto w-full px-6 lg:px-8">
             <div class="grid lg:grid-cols-2 gap-16 items-center">
                 <!-- Left: Text -->
                 <div class="reveal">
-                    <div class="inline-flex items-center gap-2 px-5 py-2.5 bg-accent/5 dark:bg-accent/10 border border-accent/15 dark:border-accent/20 rounded-full text-sm font-semibold text-accent mb-10">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 bg-accent/5 dark:bg-accent/10 border border-accent/15 dark:border-accent/20 rounded-full text-sm font-semibold text-accent mb-8">
                         <span class="w-2.5 h-2.5 bg-success rounded-full animate-pulse"></span>
                         <?= __('realtime_badge') ?>
                     </div>
-                    <h1 class="text-6xl lg:text-7xl xl:text-8xl font-black text-gray-900 dark:text-white leading-[1.05] tracking-tight mb-8">
+                    <h1 class="text-4xl lg:text-5xl xl:text-6xl font-black text-gray-900 dark:text-white leading-[1.05] tracking-tight mb-6">
                         <?= __('hero_line1') ?><br>
                         <span class="gradient-text"><?= __('hero_line2') ?></span>
                     </h1>
-                    <p class="text-xl lg:text-2xl text-gray-500 dark:text-gray-400 max-w-2xl leading-relaxed mb-12">
+                    <p class="text-base lg:text-lg text-gray-500 dark:text-gray-400 max-w-xl leading-relaxed mb-8">
                         <?= __('hero_desc') ?>
                     </p>
-                    <div class="flex flex-col sm:flex-row items-start gap-5">
-                        <a href="/views/auth/register.php" class="btn-shine group inline-flex items-center gap-3 px-10 py-5 bg-accent hover:bg-accent-dark text-white font-bold rounded-2xl transition-all shadow-xl shadow-accent/25 text-lg">
+                    <div class="flex flex-col sm:flex-row items-start gap-4">
+                        <a href="/views/auth/register.php" class="btn-shine group inline-flex items-center gap-3 px-8 py-4 bg-accent hover:bg-accent-dark text-white font-bold rounded-2xl transition-all shadow-xl shadow-accent/25 text-base">
                             <?= __('create_free') ?>
-                            <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                             </svg>
                         </a>
-                        <a href="#features" class="inline-flex items-center gap-3 px-10 py-5 bg-gray-100 dark:bg-dark-600 hover:bg-gray-200 dark:hover:bg-dark-500 text-gray-700 dark:text-gray-300 font-semibold rounded-2xl transition-all text-lg">
+                        <a href="#features" class="inline-flex items-center gap-3 px-8 py-4 bg-gray-100 dark:bg-dark-600 hover:bg-gray-200 dark:hover:bg-dark-500 text-gray-700 dark:text-gray-300 font-semibold rounded-2xl transition-all text-base">
                             <?= __('see_features') ?>
                         </a>
                     </div>
 
                     <!-- Quick stats -->
-                    <div class="flex items-center gap-10 mt-14 pt-10 border-t border-gray-200/50 dark:border-dark-500/30">
+                    <div class="flex items-center gap-8 mt-10 pt-8 border-t border-gray-200/50 dark:border-dark-500/30">
                         <div>
-                            <p class="text-5xl font-black text-gray-900 dark:text-white stat-number">500K+</p>
-                            <p class="text-sm text-gray-400 mt-1.5 font-medium uppercase tracking-wider"><?= getLang() === 'fr' ? 'Transactions CS2/jour' : 'CS2 trades/day' ?></p>
+                            <p class="text-3xl font-black text-gray-900 dark:text-white stat-number">500K+</p>
+                            <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wider"><?= getLang() === 'fr' ? 'Transactions CS2/jour' : 'CS2 trades/day' ?></p>
                         </div>
-                        <div class="w-px h-16 bg-gray-200 dark:bg-dark-500"></div>
+                        <div class="w-px h-12 bg-gray-200 dark:bg-dark-500"></div>
                         <div>
-                            <p class="text-5xl font-black text-success stat-number">-40%</p>
-                            <p class="text-sm text-gray-400 mt-1.5 font-medium uppercase tracking-wider"><?= getLang() === 'fr' ? 'Sous le prix marché' : 'Below market price' ?></p>
+                            <p class="text-3xl font-black text-success stat-number">-40%</p>
+                            <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wider"><?= getLang() === 'fr' ? 'Sous le prix marché' : 'Below market price' ?></p>
                         </div>
-                        <div class="w-px h-16 bg-gray-200 dark:bg-dark-500"></div>
+                        <div class="w-px h-12 bg-gray-200 dark:bg-dark-500"></div>
                         <div>
-                            <p class="text-5xl font-black text-accent stat-number">15s</p>
-                            <p class="text-sm text-gray-400 mt-1.5 font-medium uppercase tracking-wider"><?= __('scan_interval') ?></p>
+                            <p class="text-3xl font-black text-accent stat-number">15s</p>
+                            <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wider"><?= __('scan_interval') ?></p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Right: Dashboard mockup -->
-                <div class="reveal reveal-delay-2 relative">
+                <div class="reveal reveal-delay-2 relative" style="margin-right: -160px;">
                     <div class="relative">
                         <!-- Glow behind card -->
                         <div class="absolute -inset-4 bg-gradient-to-br from-accent/10 via-transparent to-success/5 rounded-3xl blur-xl"></div>
