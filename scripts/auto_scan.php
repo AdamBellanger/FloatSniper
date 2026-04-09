@@ -137,6 +137,14 @@ foreach ($premiumUsers as $user) {
                         $stmtAlert->execute([':uid' => $userId, ':did' => $dealId, ':name' => $name, ':msg' => $message]);
                         $totalAlerts++;
                         $discord->sendDealAlert($name, $listingPrice, $avgPrice, $discount, $dealLevel, $listing['item']['float_value'] ?? null, $listing['id'] ?? null);
+
+                        // In-site toast
+                        $levelEmoji = $dealLevel === 'insane' ? '🔥' : ($dealLevel === 'great' ? '⭐' : '✅');
+                        pushNotification($userId, 'deal',
+                            $levelEmoji . ' ' . ucfirst($dealLevel) . ' Deal Found',
+                            $name . ' — $' . $listingPrice . ' (-' . round($discount, 1) . '%)',
+                            '/views/deals.php'
+                        );
                     }
                 }
             }
@@ -152,6 +160,13 @@ foreach ($premiumUsers as $user) {
                 $stmtAlert->execute([':uid' => $userId, ':name' => $name, ':msg' => $message]);
                 $totalAlerts++;
                 $discord->sendPriceTargetAlert($name, $bestMinPrice, $targetPrice);
+
+                // In-site toast
+                pushNotification($userId, 'alert',
+                    '🎯 Price Target Reached',
+                    $name . ' — $' . $bestMinPrice . ' (target: $' . $targetPrice . ')',
+                    '/views/alerts.php'
+                );
             }
         }
     }

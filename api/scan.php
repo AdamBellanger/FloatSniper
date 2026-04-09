@@ -237,6 +237,15 @@ foreach ($watchlist as $item) {
             if ($discord) {
                 $discord->sendPriceTargetAlert($name, $bestMinPrice, $targetPrice);
             }
+
+            // In-site toast notification
+            pushNotification(
+                $userId,
+                'alert',
+                '🎯 Price Target Reached',
+                $name . ' — $' . $bestMinPrice . ' (target: $' . $targetPrice . ')',
+                '/views/alerts.php'
+            );
         }
     }
 

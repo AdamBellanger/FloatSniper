@@ -218,3 +218,27 @@ function secureLogin(int $userId): void {
     $_SESSION['ua'] = $_SERVER['HTTP_USER_AGENT'] ?? '';
     $_SESSION['last_activity'] = time();
 }
+
+// ── In-site Notifications ──
+
+/**
+ * Push a toast notification to a user's notification queue.
+ * Types: 'deal', 'alert', 'info', 'warning', 'success'
+ */
+function pushNotification(int $userId, string $type, string $title, string $message, ?string $url = null): void {
+    try {
+        $db = Database::getInstance();
+        // Keep at most 50 unread per user — delete oldest if exceeded
+        $db->prepare(
+            "DELETE FROM notifications WHERE user_id = ? AND is_read = 0
+             AND id NOT IN (SELECT id FROM (SELECT id FROM notifications WHERE user_id = ? AND is_read = 0 ORDER BY created_at DESC LIMIT 49) t)"
+        )->execute([$userId, $userId]);
+
+        $stmt = $db->prepare(
+            "INSERT INTO notifications (user_id, type, title, message, url) VALUES (?, ?, ?, ?, ?)"
+        );
+        $stmt->execute([$userId, $type, $title, $message, $url]);
+    } catch (Exception $e) {
+        // Non-fatal — don't break the calling flow
+    }
+}

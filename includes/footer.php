@@ -370,6 +370,158 @@
             return { doSearch, setCategory: function(cat) { activeCategory = cat; doSearch(); } };
         };
 
+        // ===== Toast Notification System =====
+        (function() {
+            const TOAST_DURATION = 6000; // ms before auto-dismiss
+            const POLL_INTERVAL = 30000; // 30s polling
+            let toastQueue = [];
+            let toastVisible = false;
+            let toastTimer = null;
+            let toastEl = null;
+
+            const typeConfig = {
+                deal:    { icon: '💰', bar: '#22c55e', bg: 'rgba(34,197,94,0.12)', border: 'rgba(34,197,94,0.35)' },
+                alert:   { icon: '🎯', bar: '#a78bfa', bg: 'rgba(167,139,250,0.12)', border: 'rgba(167,139,250,0.35)' },
+                success: { icon: '✅', bar: '#22c55e', bg: 'rgba(34,197,94,0.10)', border: 'rgba(34,197,94,0.30)' },
+                warning: { icon: '⚠️', bar: '#f59e0b', bg: 'rgba(245,158,11,0.12)', border: 'rgba(245,158,11,0.35)' },
+                info:    { icon: 'ℹ️', bar: '#60a5fa', bg: 'rgba(96,165,250,0.10)', border: 'rgba(96,165,250,0.30)' },
+            };
+
+            function createContainer() {
+                const c = document.createElement('div');
+                c.id = 'fs-toast-container';
+                c.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:99999;width:340px;max-width:calc(100vw - 32px);pointer-events:none;';
+                document.body.appendChild(c);
+                return c;
+            }
+
+            function showNext() {
+                if (toastVisible || toastQueue.length === 0) return;
+                const notif = toastQueue.shift();
+                toastVisible = true;
+                const cfg = typeConfig[notif.type] || typeConfig.info;
+                const container = document.getElementById('fs-toast-container') || createContainer();
+
+                const el = document.createElement('div');
+                el.style.cssText = `
+                    pointer-events:auto;
+                    background:${cfg.bg};
+                    border:1px solid ${cfg.border};
+                    backdrop-filter:blur(12px);
+                    -webkit-backdrop-filter:blur(12px);
+                    border-radius:14px;
+                    padding:14px 14px 10px;
+                    box-shadow:0 8px 32px rgba(0,0,0,0.35);
+                    transform:translateY(16px);
+                    opacity:0;
+                    transition:transform 0.3s cubic-bezier(.22,1,.36,1),opacity 0.25s ease;
+                    cursor:${notif.url ? 'pointer' : 'default'};
+                    position:relative;
+                    overflow:hidden;
+                `;
+
+                el.innerHTML = `
+                    <div style="display:flex;align-items:flex-start;gap:10px;">
+                        <span style="font-size:18px;line-height:1;flex-shrink:0;margin-top:1px;">${cfg.icon}</span>
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-size:13px;font-weight:600;color:var(--tw-prose-body,#f3f4f6);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(notif.title)}</div>
+                            <div style="font-size:12px;color:rgba(200,200,220,0.8);line-height:1.4;">${escapeHtml(notif.message)}</div>
+                        </div>
+                        <button id="fs-toast-close" style="flex-shrink:0;background:none;border:none;cursor:pointer;color:rgba(160,160,180,0.7);padding:0;margin-top:-2px;line-height:1;font-size:16px;" aria-label="Close">×</button>
+                    </div>
+                    <div id="fs-toast-bar-wrap" style="margin-top:10px;height:3px;border-radius:3px;background:rgba(255,255,255,0.1);overflow:hidden;">
+                        <div id="fs-toast-bar" style="height:100%;width:100%;border-radius:3px;background:${cfg.bar};transition:width linear ${TOAST_DURATION}ms;"></div>
+                    </div>
+                `;
+
+                container.appendChild(el);
+                toastEl = el;
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        el.style.transform = 'translateY(0)';
+                        el.style.opacity = '1';
+                        // Animate progress bar
+                        const bar = el.querySelector('#fs-toast-bar');
+                        if (bar) { requestAnimationFrame(() => { bar.style.width = '0%'; }); }
+                    });
+                });
+
+                function dismiss(markRead = true) {
+                    clearTimeout(toastTimer);
+                    el.style.transform = 'translateY(8px)';
+                    el.style.opacity = '0';
+                    setTimeout(() => {
+                        el.remove();
+                        toastVisible = false;
+                        toastEl = null;
+                        setTimeout(showNext, 200);
+                    }, 280);
+                    if (markRead && notif.id) markNotifRead(notif.id);
+                }
+
+                // Click whole toast → navigate
+                if (notif.url) {
+                    el.addEventListener('click', (e) => {
+                        if (e.target.id === 'fs-toast-close') return;
+                        dismiss(true);
+                        window.location.href = notif.url;
+                    });
+                }
+
+                // Close button
+                el.querySelector('#fs-toast-close').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    dismiss(true);
+                });
+
+                toastTimer = setTimeout(() => dismiss(true), TOAST_DURATION);
+            }
+
+            function escapeHtml(str) {
+                const d = document.createElement('div');
+                d.textContent = str;
+                return d.innerHTML;
+            }
+
+            function markNotifRead(id) {
+                fetch('/api/notifications.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'mark_read', id: id })
+                }).catch(() => {});
+            }
+
+            function fetchNotifications() {
+                fetch('/api/notifications.php')
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (!data || !Array.isArray(data.notifications)) return;
+                        data.notifications.forEach(n => {
+                            // Avoid duplicate queuing
+                            if (!toastQueue.find(q => q.id === n.id) && (!toastEl || toastEl._notifId !== n.id)) {
+                                toastQueue.push(n);
+                            }
+                        });
+                        showNext();
+                    })
+                    .catch(() => {});
+            }
+
+            // Expose globally so other scripts can push local toasts without API
+            window.FloatToast = {
+                show: function(type, title, message, url, id) {
+                    toastQueue.push({ type, title, message, url, id });
+                    showNext();
+                }
+            };
+
+            // Start polling (only when user is logged in — API returns 401 otherwise)
+            createContainer();
+            fetchNotifications();
+            setInterval(fetchNotifications, POLL_INTERVAL);
+        })();
+
         // ===== Global Search (header) =====
         SkinAutocomplete({
             inputId: 'global-search-input',

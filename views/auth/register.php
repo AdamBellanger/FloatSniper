@@ -45,7 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':password' => $passwordHash,
             ]);
 
-            $success = __('account_created');
+            header('Location: /views/auth/login.php?registered=1');
+            exit;
         }
     }
 }

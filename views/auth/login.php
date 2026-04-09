@@ -5,6 +5,7 @@ redirectIfAuth();
 require_once __DIR__ . '/../../api/TOTP.php';
 
 $error = '';
+$success = isset($_GET['registered']) ? __('account_created') : '';
 $show2fa = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -161,6 +162,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <h2 class="text-base font-bold text-gray-900 dark:text-white mb-0.5"><?= __('login_heading') ?></h2>
             <p class="text-xs text-gray-400 dark:text-gray-500 mb-5"><?= __('login_desc') ?></p>
 
+            <?php if ($success): ?>
+                <div class="bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-2.5 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <p class="text-xs text-green-400"><?= htmlspecialchars($success) ?></p>
+                </div>
+            <?php endif; ?>
             <?php if ($error): ?>
                 <div class="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-2.5 mb-4 flex items-center gap-2">
                     <svg class="w-4 h-4 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
