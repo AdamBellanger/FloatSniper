@@ -93,11 +93,13 @@ class PriceComparator {
     public function compare(string $marketHashName): array {
         $cacheDir  = __DIR__ . '/../cache/compare';
         $cacheFile = $cacheDir . '/' . md5($marketHashName) . '.json';
-        $cacheTtl  = 900; // 15 minutes
+        $cacheTtl  = 900; // 15 minutes (2 min si résultats incomplets)
 
-        if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheTtl) {
+        if (file_exists($cacheFile)) {
             $cached = json_decode(file_get_contents($cacheFile), true);
-            if ($cached && !empty($cached['prices'])) {
+            $ttl = $cached['_ttl'] ?? $cacheTtl;
+            if ($cached && !empty($cached['prices']) && (time() - filemtime($cacheFile)) < $ttl) {
+                unset($cached['_ttl']);
                 return $cached;
             }
         }
@@ -226,9 +228,15 @@ class PriceComparator {
         }
 
         // Sauvegarder la comparaison en BDD et en cache fichier
+        // TTL court (2 min) si Steam ou CSFloat manquants (probablement timeout)
         $this->saveComparison($results);
         if (!empty($results['prices'])) {
-            @file_put_contents($cacheFile, json_encode($results, JSON_UNESCAPED_UNICODE));
+            $incomplete = !isset($results['prices']['steam']) || !isset($results['prices']['csfloat']);
+            $data = $results;
+            if ($incomplete) {
+                $data['_ttl'] = 120; // 2 min
+            }
+            @file_put_contents($cacheFile, json_encode($data, JSON_UNESCAPED_UNICODE));
         }
 
         return $results;
